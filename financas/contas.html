@@ -40,6 +40,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.45;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -68,6 +69,21 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 .btn.ghost { background: transparent; }
 .btn:disabled { opacity: .5; cursor: default; }
 .link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Saldo do mês */
+.balance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.bal { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.bal .lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.bal .val { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-size: clamp(16px, 3.6vw, 21px); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+.bal .sub { font-size: 13px; color: var(--muted); }
+.val.neg { color: var(--bad); } .val.pos { color: var(--ok); }
+@media (max-width: 560px) { .balance { grid-template-columns: repeat(2, minmax(0, 1fr)); } .balance .bal:last-child { grid-column: 1 / -1; } }
+
+/* Abas Contas / Recebimentos */
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--sunk); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: transparent; border-radius: 9px; padding: 10px 8px; font-weight: 700; font-size: 15px; color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.seg .c { font-family: var(--f-num); font-size: 12px; margin-left: 4px; font-weight: 600; }
 
 /* Totais */
 .totals { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 14px; }
@@ -126,7 +142,7 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 @media (max-width: 480px) {
   .row { grid-template-columns: 48px minmax(0, 1fr); gap: 10px 12px; }
   .stub { width: 48px; }
-  .right { grid-column: 2; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+  .right { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; min-width: 0; }
 }
 
 /* Vazio */
@@ -194,11 +210,22 @@ td.bad { color: var(--bad); }
 
   <div id="notices"></div>
 
-  <section class="totals" aria-label="Resumo do mês">
+  <section class="balance" aria-label="Saldo do mês">
+    <div class="bal"><div class="lbl">Entradas recebidas</div><div class="val" id="bIn">R$ 0,00</div><div class="sub" id="bInSub">de R$ 0,00 previstos</div></div>
+    <div class="bal"><div class="lbl">Saídas pagas</div><div class="val" id="bOut">R$ 0,00</div><div class="sub" id="bOutSub">de R$ 0,00 previstos</div></div>
+    <div class="bal"><div class="lbl">Saldo até agora</div><div class="val" id="bNow">R$ 0,00</div><div class="sub" id="bPrev">Previsto no fim do mês: R$ 0,00</div></div>
+  </section>
+
+  <div class="seg" role="tablist" aria-label="Escolher lista" id="seg">
+    <button role="tab" data-v="contas" aria-selected="true">Contas a pagar<span class="c" id="sContas"></span></button>
+    <button role="tab" data-v="receb" aria-selected="false">Recebimentos<span class="c" id="sReceb"></span></button>
+  </div>
+
+  <section class="totals" aria-label="Resumo da lista">
     <div class="tgrid">
-      <div class="t"><div class="lbl">Total do mês</div><div class="val" id="tTotal">R$ 0,00</div><div class="sub" id="tCount">0 contas</div></div>
-      <div class="t"><div class="lbl"><span class="dot" style="background:var(--ok)"></span>Pago</div><div class="val" id="tPago">R$ 0,00</div><div class="sub" id="tPagoN">0 contas</div></div>
-      <div class="t"><div class="lbl"><span class="dot" style="background:var(--muted)"></span>A pagar</div><div class="val" id="tPend">R$ 0,00</div><div class="sub" id="tPendN">0 contas</div></div>
+      <div class="t"><div class="lbl" id="tl1">Total do mês</div><div class="val" id="tTotal">R$ 0,00</div><div class="sub" id="tCount">0 contas</div></div>
+      <div class="t"><div class="lbl"><span class="dot" style="background:var(--ok)"></span><span id="tl2">Pago</span></div><div class="val" id="tPago">R$ 0,00</div><div class="sub" id="tPagoN">0 contas</div></div>
+      <div class="t"><div class="lbl"><span class="dot" style="background:var(--muted)"></span><span id="tl3">A pagar</span></div><div class="val" id="tPend">R$ 0,00</div><div class="sub" id="tPendN">0 contas</div></div>
       <div class="t"><div class="lbl"><span class="dot" style="background:var(--bad)"></span>Atrasado</div><div class="val" id="tLate">R$ 0,00</div><div class="sub" id="tLateN">0 contas</div></div>
     </div>
     <div class="bar" aria-hidden="true"><span class="p" id="barP" style="width:0"></span><span class="l" id="barL" style="width:0"></span></div>
@@ -208,9 +235,9 @@ td.bad { color: var(--bad); }
   <div class="toolbar">
     <div class="chips" role="group" aria-label="Filtrar contas" id="chips">
       <button class="chip" data-f="todas" aria-pressed="true">Todas<span class="c" id="cTodas"></span></button>
-      <button class="chip" data-f="pendentes" aria-pressed="false">A pagar<span class="c" id="cPend"></span></button>
-      <button class="chip" data-f="atrasadas" aria-pressed="false">Atrasadas<span class="c" id="cLate"></span></button>
-      <button class="chip" data-f="pagas" aria-pressed="false">Pagas<span class="c" id="cPagas"></span></button>
+      <button class="chip" data-f="pendentes" aria-pressed="false"><span id="chPend">A pagar</span><span class="c" id="cPend"></span></button>
+      <button class="chip" data-f="atrasadas" aria-pressed="false"><span id="chLate">Atrasadas</span><span class="c" id="cLate"></span></button>
+      <button class="chip" data-f="pagas" aria-pressed="false"><span id="chPagas">Pagas</span><span class="c" id="cPagas"></span></button>
     </div>
     <button class="btn ghost" id="btnCopy">Copiar resumo</button>
   </div>
@@ -252,6 +279,31 @@ td.bad { color: var(--bad); }
   const DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
   const DIAS_LONGOS = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
   const CATEGORIAS = ["Moradia","Contas de consumo","Transporte","Saúde","Educação","Seguros","Impostos","Cartão de crédito","Empréstimos","Assinaturas","Outros"];
+  const CATEGORIAS_REC = ["Salário","Pró-labore","Freelance","Aluguel recebido","Investimentos","Benefícios","Pensão","Outros"];
+  // Textos de cada lista. Recebimentos ficam na mesma coleção, com tipo "receita".
+  const TXT = {
+    contas: {
+      item: "conta", itens: "contas", total: "Total do mês", feito: "Pago", falta: "A pagar", late: "Atrasado",
+      chPend: "A pagar", chLate: "Atrasadas", chPagas: "Pagas", add: "+ Nova conta", marcar: "Marcar pago", desfazer: "✓ Pago · desfazer",
+      pillFeito: "Pago", pillFeitoEm: "Pago em", pillHoje: "Vence hoje", pillBreve: "Vence em", pillLate: "Atrasada", pillPend: "Pendente",
+      tudo: "Tudo pago neste mês", pct: "do valor já pago", prox: "Próximo vencimento", diaLbl: "Dia do vencimento", toastFeito: "marcada como paga",
+      toastDesfeito: "voltou para pendente", novo: "Nova conta", editar: "Editar conta", addBtn: "Adicionar conta", nomeEx: "Ex.: Aluguel, Energia, Internet",
+      obsEx: "Ex.: débito automático, boleto por e-mail", catEx: "Ex.: Moradia", importTit: "Importar contas da planilha",
+      vazioTit: "Cadastre suas contas obrigatórias", nadaFiltro: { pagas: "Nenhuma conta paga ainda neste mês.", atrasadas: "Nenhuma conta atrasada. Tudo em dia.", pendentes: "Nada a pagar. Todas as contas do mês estão pagas." },
+      velhas: (n) => `${n} conta${n > 1 ? "s" : ""} de meses anteriores`, velhasFim: "sem pagamento marcado", ex: "Aluguel\tR$ 1.850,00\t05\tMoradia\tPago\nEnergia\tR$ 212,40\t10/10/2026\tContas de consumo\tPendente",
+    },
+    receb: {
+      item: "recebimento", itens: "recebimentos", total: "Previsto no mês", feito: "Recebido", falta: "A receber", late: "Atrasado",
+      chPend: "A receber", chLate: "Atrasados", chPagas: "Recebidos", add: "+ Novo recebimento", marcar: "Marcar recebido", desfazer: "✓ Recebido · desfazer",
+      pillFeito: "Recebido", pillFeitoEm: "Recebido em", pillHoje: "Previsto hoje", pillBreve: "Previsto em", pillLate: "Atrasado", pillPend: "A receber",
+      tudo: "Tudo recebido neste mês", pct: "do valor já recebido", prox: "Próximo recebimento", diaLbl: "Dia previsto", toastFeito: "marcado como recebido",
+      toastDesfeito: "voltou para a receber", novo: "Novo recebimento", editar: "Editar recebimento", addBtn: "Adicionar recebimento", nomeEx: "Ex.: Salário, Pró-labore, Aluguel do apartamento",
+      obsEx: "Ex.: cai na conta do Itaú", catEx: "Ex.: Salário", importTit: "Importar recebimentos da planilha",
+      vazioTit: "Cadastre seus recebimentos do mês", nadaFiltro: { pagas: "Nenhum recebimento marcado ainda neste mês.", atrasadas: "Nenhum recebimento atrasado.", pendentes: "Nada a receber. Tudo deste mês já entrou." },
+      velhas: (n) => `${n} recebimento${n > 1 ? "s" : ""} de meses anteriores`, velhasFim: "sem marcar como recebido", ex: "Salário\tR$ 6.500,00\t05\tSalário\tRecebido\nAluguel do apartamento\tR$ 1.400,00\t10\tAluguel recebido\t",
+    },
+  };
+  const isRec = (c) => c.tipo === "receita";
   const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   const $ = (id) => document.getElementById(id);
 
@@ -302,7 +354,7 @@ td.bad { color: var(--bad); }
     const t = norm(s);
     if (!t) return null;
     if (/^(nao|pendente|a pagar|aberto|em aberto|atrasad|falta)/.test(t)) return "pendente";
-    if (/^(pago|paga|pg|ok|sim|quitad|feito|liquidad|✓|✔|x)$|^pago|^paga|^quitad/.test(t)) return "pago";
+    if (/^(pago|paga|pg|ok|sim|quitad|feito|liquidad|recebid|caiu|entrou|✓|✔|x)$|^pago|^paga|^quitad|^recebid/.test(t)) return "pago";
     return null;
   }
   const fmtMoneyInput = (n) => n == null ? "" : n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -368,20 +420,21 @@ td.bad { color: var(--bad); }
   const S = {
     db: null, ready: false, canWrite: true, unavailable: false,
     contas: new Map(), lanc: new Map(), notas: new Map(),
-    mes: thisMonth(), filtro: "todas", busy: new Set(),
+    mes: thisMonth(), filtro: "todas", view: "contas", busy: new Set(),
   };
-  try { const f = localStorage.getItem("cc-filtro"); if (f) S.filtro = f; } catch (e) {}
+  try { const f = localStorage.getItem("cc-filtro"); if (f) S.filtro = f; const v = localStorage.getItem("cc-view"); if (v === "receb") S.view = v; } catch (e) {}
+  const T = () => TXT[S.view];
 
   function contaAtiva(c, mes) {
     if (c.inicio && mes < c.inicio) return false;
     if (c.fim && mes > c.fim) return false;
     return true;
   }
-  function itemsFor(mes) {
+  function itemsFor(mes, view = S.view) {
     const t = today();
     const out = [];
     for (const [id, c] of S.contas) {
-      if (!contaAtiva(c, mes)) continue;
+      if (isRec(c) !== (view === "receb") || !contaAtiva(c, mes)) continue;
       const l = S.lanc.get(`${mes}_${id}`);
       const due = dueDate(c, mes);
       const eff = nextBusinessDay(due);
@@ -403,11 +456,11 @@ td.bad { color: var(--bad); }
     const n = monthDiff(c.inicio, mes) + 1;
     return total > 1 ? `parcela ${n}/${total}` : null;
   }
-  function overdueOlder() {
+  function overdueOlder(view) {
     const cur = thisMonth();
     const res = [];
     for (let k = addMonths(cur, -12); k < cur; k = addMonths(k, 1)) {
-      for (const it of itemsFor(k)) if (it.status === "atrasada") res.push({ mes: k, ...it });
+      for (const it of itemsFor(k, view)) if (it.status === "atrasada") res.push({ mes: k, ...it });
     }
     return res;
   }
@@ -420,14 +473,29 @@ td.bad { color: var(--bad); }
     $("btnToday").hidden = mes === thisMonth();
     document.body.classList.toggle("ro", !S.canWrite);
     $("btnAdd").hidden = $("btnImport").hidden = !S.canWrite;
+    const tx = T();
+    $("btnAdd").textContent = tx.add;
+    for (const b of document.querySelectorAll("#seg button")) b.setAttribute("aria-selected", String(b.dataset.v === S.view));
+    $("tl1").textContent = tx.total; $("tl2").textContent = tx.feito; $("tl3").textContent = tx.falta;
+    $("chPend").textContent = tx.chPend; $("chLate").textContent = tx.chLate; $("chPagas").textContent = tx.chPagas;
 
-    const items = itemsFor(mes);
     const sum = (arr) => arr.reduce((s, i) => s + i.valor, 0);
+    // Saldo do mês: entradas e saídas juntas, independente da aba aberta.
+    const ins = itemsFor(mes, "receb"), outs = itemsFor(mes, "contas");
+    const inDone = sum(ins.filter((i) => i.status === "pago")), outDone = sum(outs.filter((i) => i.status === "pago"));
+    const setVal = (el, v, signed) => { el.textContent = brl.format(v); el.classList.toggle("neg", signed && v < 0); el.classList.toggle("pos", signed && v > 0); };
+    setVal($("bIn"), inDone); $("bInSub").textContent = `de ${brl.format(sum(ins))} previstos`;
+    setVal($("bOut"), outDone); $("bOutSub").textContent = `de ${brl.format(sum(outs))} previstos`;
+    setVal($("bNow"), inDone - outDone, true);
+    $("bPrev").textContent = `Previsto no fim do mês: ${brl.format(sum(ins) - sum(outs))}`;
+    $("sContas").textContent = outs.length; $("sReceb").textContent = ins.length;
+
+    const items = S.view === "receb" ? ins : outs;
     const pagos = items.filter((i) => i.status === "pago");
     const late = items.filter((i) => i.status === "atrasada");
     const pend = items.filter((i) => i.status !== "pago");
     const total = sum(items);
-    const plural = (n) => `${n} conta${n === 1 ? "" : "s"}`;
+    const plural = (n) => `${n} ${n === 1 ? tx.item : tx.itens}`;
     $("tTotal").textContent = brl.format(total); $("tCount").textContent = plural(items.length);
     $("tPago").textContent = brl.format(sum(pagos)); $("tPagoN").textContent = plural(pagos.length);
     $("tPend").textContent = brl.format(sum(pend)); $("tPendN").textContent = plural(pend.length);
@@ -435,9 +503,9 @@ td.bad { color: var(--bad); }
     const pct = total ? sum(pagos) / total * 100 : 0;
     $("barP").style.width = pct + "%";
     $("barL").style.width = (total ? sum(late) / total * 100 : 0) + "%";
-    $("barCap").textContent = !items.length ? "Nenhuma conta neste mês" : pagos.length === items.length ? "Tudo pago neste mês" : `${Math.round(pct)}% do valor já pago`;
+    $("barCap").textContent = !items.length ? `Nenhum${S.view === "receb" ? "" : "a"} ${tx.item} neste mês` : pagos.length === items.length ? tx.tudo : `${Math.round(pct)}% ${tx.pct}`;
     const nxt = pend.filter((i) => i.status !== "atrasada")[0];
-    $("nextDue").textContent = nxt ? `Próximo vencimento: ${nxt.c.nome}, ${fmtDM(nxt.due)}` : "";
+    $("nextDue").textContent = nxt ? `${tx.prox}: ${nxt.c.nome}, ${fmtDM(nxt.due)}` : "";
 
     $("cTodas").textContent = items.length; $("cPend").textContent = pend.length; $("cLate").textContent = late.length; $("cPagas").textContent = pagos.length;
     for (const b of document.querySelectorAll(".chip")) b.setAttribute("aria-pressed", String(b.dataset.f === S.filtro));
@@ -447,12 +515,13 @@ td.bad { color: var(--bad); }
     if (S.unavailable) notices.push(h("div", { class: "notice info" }, "Para ver e salvar suas contas, abra este link no claude.ai com sua conta conectada."));
     else if (S.ready && !S.canWrite) notices.push(h("div", { class: "notice info" }, "Você está vendo em modo leitura. As contas e status são atualizados ao vivo por quem administra este caderno."));
     if (S.ready) {
-      const old = overdueOlder();
-      if (old.length) {
+      for (const v of ["contas", "receb"]) {
+        const old = overdueOlder(v);
+        if (!old.length) continue;
         const first = old[0].mes;
         notices.push(h("div", { class: "notice bad" },
-          h("span", {}, h("b", { text: `${old.length} conta${old.length > 1 ? "s" : ""} de meses anteriores` }), ` sem pagamento marcado (${brl.format(old.reduce((s, i) => s + i.valor, 0))}).`),
-          mes !== first ? h("button", { class: "link", style: "color:inherit", onclick: () => go(first) }, `Ver ${MESES[parseKey(first).m - 1]}`) : null));
+          h("span", {}, h("b", { text: TXT[v].velhas(old.length) }), ` ${TXT[v].velhasFim} (${brl.format(old.reduce((s, i) => s + i.valor, 0))}).`),
+          mes !== first || S.view !== v ? h("button", { class: "link", style: "color:inherit", onclick: () => { S.view = v; go(first); } }, `Ver ${MESES[parseKey(first).m - 1]}`) : null));
       }
     }
     $("notices").replaceChildren(...notices);
@@ -460,13 +529,12 @@ td.bad { color: var(--bad); }
     // Lista
     const list = $("list");
     if (!S.ready) return renderEmpty(list, true);
-    if (!S.contas.size) return renderEmpty(list, false);
+    if (![...S.contas.values()].some((c) => isRec(c) === (S.view === "receb"))) return renderEmpty(list, false);
     const shown = items.filter((i) => S.filtro === "todas" || (S.filtro === "pagas" ? i.status === "pago" : S.filtro === "atrasadas" ? i.status === "atrasada" : i.status !== "pago"));
     if (!items.length) {
-      list.replaceChildren(h("div", { class: "empty" }, h("h2", { text: "Nenhuma conta ativa neste mês" }), h("p", { text: "As contas cadastradas começam depois ou já terminaram antes deste mês." })));
+      list.replaceChildren(h("div", { class: "empty" }, h("h2", { text: `Nenhum ${tx.item} ativo neste mês` }), h("p", { text: `Os ${tx.itens} cadastrados começam depois ou já terminaram antes deste mês.` })));
     } else if (!shown.length) {
-      const msg = { pagas: "Nenhuma conta paga ainda neste mês.", atrasadas: "Nenhuma conta atrasada. Tudo em dia.", pendentes: "Nada a pagar. Todas as contas do mês estão pagas." }[S.filtro];
-      list.replaceChildren(h("div", { class: "empty" }, h("p", { text: msg })));
+      list.replaceChildren(h("div", { class: "empty" }, h("p", { text: tx.nadaFiltro[S.filtro] })));
     } else {
       list.replaceChildren(...shown.map((it) => rowEl(it, mes)));
     }
@@ -478,31 +546,38 @@ td.bad { color: var(--bad); }
 
   function rowEl(it, mes) {
     const { c, status } = it;
+    const tx = TXT[isRec(c) ? "receb" : "contas"];
+    const atraso = Math.floor((today() - it.eff) / 864e5), faltam = Math.round((it.eff - today()) / 864e5);
     const pillTxt = {
-      pago: it.l && it.l.pagoEm ? `Pago em ${it.l.pagoEm.slice(8, 10)}/${it.l.pagoEm.slice(5, 7)}` : "Pago",
-      atrasada: `Atrasada ${Math.floor((today() - it.eff) / 864e5)} dia${Math.floor((today() - it.eff) / 864e5) === 1 ? "" : "s"}`,
-      hoje: "Vence hoje",
-      breve: `Vence em ${Math.round((it.eff - today()) / 864e5)} dia${Math.round((it.eff - today()) / 864e5) === 1 ? "" : "s"}`,
-      pendente: "Pendente",
+      pago: it.l && it.l.pagoEm ? `${tx.pillFeitoEm} ${it.l.pagoEm.slice(8, 10)}/${it.l.pagoEm.slice(5, 7)}` : tx.pillFeito,
+      atrasada: `${tx.pillLate} ${atraso} dia${atraso === 1 ? "" : "s"}`,
+      hoje: tx.pillHoje,
+      breve: `${tx.pillBreve} ${faltam} dia${faltam === 1 ? "" : "s"}`,
+      pendente: tx.pillPend,
     }[status];
     const meta = [h("span", { class: `pill ${status}`, text: pillTxt })];
     if (c.categoria) meta.push(h("span", { text: c.categoria }));
     const parc = parcelaLabel(c, mes); if (parc) meta.push(h("span", { text: parc }));
-    if (status !== "pago" && it.eff.getTime() !== it.due.getTime()) meta.push(h("span", { text: `cai no ${DIAS_LONGOS[it.due.getDay()]}, pode pagar ${DIAS_LONGOS[it.eff.getDay()]} ${fmtDM(it.eff)}` }));
+    if (!isRec(c) && status !== "pago" && it.eff.getTime() !== it.due.getTime()) meta.push(h("span", { text: `cai no ${DIAS_LONGOS[it.due.getDay()]}, pode pagar ${DIAS_LONGOS[it.eff.getDay()]} ${fmtDM(it.eff)}` }));
     if (c.obs) meta.push(h("span", { text: c.obs }));
     const busy = S.busy.has(it.id);
     return h("div", { class: `row ${status}` },
-      h("div", { class: "stub", "aria-label": `Vence dia ${it.due.getDate()}` }, h("div", { class: "d", text: it.due.getDate() }), h("div", { class: "w", text: DIAS[it.due.getDay()] })),
+      h("div", { class: "stub", "aria-label": `${isRec(c) ? "Previsto para o" : "Vence"} dia ${it.due.getDate()}` }, h("div", { class: "d", text: it.due.getDate() }), h("div", { class: "w", text: DIAS[it.due.getDay()] })),
       h("div", { class: "info" },
-        S.canWrite ? h("button", { class: "name", onclick: () => openEdit(it.id), title: "Editar conta", text: c.nome }) : h("div", { class: "name", text: c.nome }),
+        S.canWrite ? h("button", { class: "name", onclick: () => openEdit(it.id), title: tx.editar, text: c.nome }) : h("div", { class: "name", text: c.nome }),
         h("div", { class: "meta" }, meta)),
       h("div", { class: "right" },
         h("div", { class: "amt" + (it.alt ? " alt" : ""), title: it.alt ? `Valor deste mês (normal: ${brl.format(c.valor || 0)})` : null, text: brl.format(it.valor) }),
-        h("button", { class: "pay" + (status === "pago" ? " done" : ""), disabled: busy, onclick: () => togglePaid(it) }, status === "pago" ? "✓ Pago · desfazer" : "Marcar pago")));
+        h("button", { class: "pay" + (status === "pago" ? " done" : ""), disabled: busy, onclick: () => togglePaid(it) }, status === "pago" ? tx.desfazer : tx.marcar)));
   }
 
   function renderEmpty(list, loading) {
-    const ex = [
+    const tx = T();
+    const ex = S.view === "receb" ? [
+      { d: 5, w: "qua", n: "Salário", cat: "Salário", v: 6500, s: "pago", p: "Recebido em 05/11" },
+      { d: 10, w: "seg", n: "Aluguel do apartamento", cat: "Aluguel recebido", v: 1400, s: "pendente", p: "A receber" },
+      { d: 20, w: "sex", n: "Freelance de design", cat: "Freelance", v: 900, s: "pendente", p: "A receber" },
+    ] : [
       { d: 5, w: "seg", n: "Aluguel", cat: "Moradia", v: 1850, s: "pago", p: "Pago em 04/10" },
       { d: 10, w: "sáb", n: "Energia elétrica", cat: "Contas de consumo", v: 212.4, s: "pendente", p: "Pendente" },
       { d: 15, w: "qui", n: "Financiamento do carro", cat: "Empréstimos · parcela 18/48", v: 980, s: "pendente", p: "Pendente" },
@@ -515,11 +590,13 @@ td.bad { color: var(--bad); }
     list.replaceChildren(h("div", { class: "empty" },
       h("span", { class: "tag-ex", text: loading ? "Carregando suas contas…" : "Exemplo de como fica" }),
       ghost,
-      h("h2", { text: loading ? "Suas contas do mês aparecem aqui" : "Cadastre suas contas obrigatórias" }),
-      h("p", { text: "Cada conta é cadastrada uma vez, com o dia de vencimento. O app cria o vencimento de todos os meses sozinho, e você marca o que já pagou. Para trazer a sua planilha, copie as linhas no Google Planilhas e cole aqui." }),
+      h("h2", { text: loading ? "Suas contas do mês aparecem aqui" : tx.vazioTit }),
+      h("p", { text: S.view === "receb"
+        ? "Cadastre cada entrada uma vez (salário, pró-labore, aluguel que você recebe), com o dia em que costuma cair. O app repete todo mês, e você marca conforme o dinheiro entra. O saldo do mês no topo junta entradas e contas."
+        : "Cada conta é cadastrada uma vez, com o dia de vencimento. O app cria o vencimento de todos os meses sozinho, e você marca o que já pagou. Para trazer a sua planilha, copie as linhas no Google Planilhas e cole aqui." }),
       !loading && S.canWrite ? h("div", { class: "head-actions" },
-        h("button", { class: "btn primary", onclick: openImport }, "Importar da planilha"),
-        h("button", { class: "btn", onclick: () => openEdit(null) }, "Adicionar uma conta")) : null));
+        h("button", { class: "btn primary", onclick: () => openEdit(null) }, tx.addBtn),
+        h("button", { class: "btn", onclick: openImport }, "Importar da planilha")) : null));
   }
 
   function go(mes) { S.mes = mes; render(); }
@@ -540,7 +617,8 @@ td.bad { color: var(--bad); }
     if (typeof prev.valor === "number") body.valor = prev.valor;
     try {
       if (!pago && body.valor == null) await ref.delete(); else await ref.set(body);
-      toast(pago ? `${it.c.nome}: marcada como paga` : `${it.c.nome}: voltou para pendente`);
+      const tx = TXT[isRec(it.c) ? "receb" : "contas"];
+      toast(`${it.c.nome}: ${pago ? tx.toastFeito : tx.toastDesfeito}`);
     } catch (e) { writeFailed(e); }
     S.busy.delete(it.id); render();
   }
@@ -568,34 +646,37 @@ td.bad { color: var(--bad); }
   function field(label, input, hint) { return h("div", { class: "field" }, h("label", { for: input.id, text: label }), input, hint ? h("div", { class: "hint", text: hint }) : null); }
 
   function openEdit(id) {
-    const c = id ? S.contas.get(id) : { nome: "", valor: null, dia: 10, categoria: "", inicio: S.mes, fim: "", obs: "" };
+    const rec = id ? isRec(S.contas.get(id)) : S.view === "receb";
+    const tx = TXT[rec ? "receb" : "contas"];
+    const c = id ? S.contas.get(id) : { nome: "", valor: null, dia: rec ? 5 : 10, categoria: "", inicio: S.mes, fim: "", obs: "" };
     const l = id ? S.lanc.get(`${S.mes}_${id}`) : null;
-    const iNome = h("input", { type: "text", id: "f-nome", value: c.nome || "", placeholder: "Ex.: Aluguel, Energia, Internet", autocomplete: "off" });
+    const iNome = h("input", { type: "text", id: "f-nome", value: c.nome || "", placeholder: tx.nomeEx, autocomplete: "off" });
     const iValor = h("input", { type: "text", id: "f-valor", inputmode: "decimal", value: fmtMoneyInput(c.valor), placeholder: "0,00" });
     const iDia = h("input", { type: "number", id: "f-dia", min: "1", max: "31", value: c.dia || "" });
-    const dl = h("datalist", { id: "cats" }, [...new Set([...CATEGORIAS, ...[...S.contas.values()].map((x) => x.categoria).filter(Boolean)])].map((x) => h("option", { value: x })));
-    const iCat = h("input", { type: "text", id: "f-cat", list: "cats", value: c.categoria || "", placeholder: "Ex.: Moradia" });
+    const usadas = [...S.contas.values()].filter((x) => isRec(x) === rec).map((x) => x.categoria).filter(Boolean);
+    const dl = h("datalist", { id: "cats" }, [...new Set([...(rec ? CATEGORIAS_REC : CATEGORIAS), ...usadas])].map((x) => h("option", { value: x })));
+    const iCat = h("input", { type: "text", id: "f-cat", list: "cats", value: c.categoria || "", placeholder: tx.catEx });
     const iIni = h("input", { type: "month", id: "f-ini", value: c.inicio || S.mes, placeholder: "AAAA-MM" });
     const iFim = h("input", { type: "month", id: "f-fim", value: c.fim || "", placeholder: "AAAA-MM" });
-    const iObs = h("input", { type: "text", id: "f-obs", value: c.obs || "", placeholder: "Ex.: débito automático, boleto por e-mail" });
+    const iObs = h("input", { type: "text", id: "f-obs", value: c.obs || "", placeholder: tx.obsEx });
     const iMes = h("input", { type: "text", id: "f-mes", inputmode: "decimal", value: l && typeof l.valor === "number" ? fmtMoneyInput(l.valor) : "", placeholder: "Igual ao valor normal" });
     const err = h("div", { class: "err", role: "alert" });
     const confirmBox = h("div", { class: "confirm", hidden: true });
-    const save = h("button", { class: "btn primary", type: "submit" }, id ? "Salvar" : "Adicionar conta");
+    const save = h("button", { class: "btn primary", type: "submit" }, id ? "Salvar" : tx.addBtn);
 
     const form = h("form", { class: "modal", "aria-labelledby": "m-title" },
-      h("h2", { id: "m-title", text: id ? "Editar conta" : "Nova conta" }),
-      field("Nome da conta", iNome),
+      h("h2", { id: "m-title", text: id ? tx.editar : tx.novo }),
+      field(rec ? "De onde vem" : "Nome da conta", iNome),
       h("div", { class: "fgrid" },
         field("Valor normal (R$)", iValor),
-        field("Dia do vencimento", iDia, "Se o mês tiver menos dias, vence no último dia.")),
+        field(tx.diaLbl, iDia, rec ? "Se o mês tiver menos dias, fica no último dia." : "Se o mês tiver menos dias, vence no último dia.")),
       h("div", { class: "fgrid" },
         field("Categoria", iCat), dl,
         field("Observação", iObs)),
       h("div", { class: "fgrid" },
         field("Começa em", iIni),
         field("Termina em (opcional)", iFim, "Para parcelas e contratos com fim. Vazio = todo mês.")),
-      id ? field(`Valor só em ${monthLabel(S.mes)} (opcional)`, iMes, "Use para contas que variam, como luz e água.") : null,
+      id ? field(`Valor só em ${monthLabel(S.mes)} (opcional)`, iMes, rec ? "Use quando entrar um valor diferente, como hora extra ou 13º." : "Use para contas que variam, como luz e água.") : null,
       err, confirmBox,
       h("div", { class: "mactions" },
         h("div", { class: "grp" }, id ? h("button", { class: "btn danger ghost", type: "button", onclick: () => askRemove() }, "Encerrar ou excluir") : null),
@@ -604,7 +685,7 @@ td.bad { color: var(--bad); }
     function askRemove() {
       confirmBox.hidden = false;
       confirmBox.replaceChildren(
-        h("div", {}, h("b", { text: "O que fazer com " + c.nome + "?" }), h("div", { text: `Encerrar mantém o histórico e a conta some a partir de ${monthLabel(S.mes)}. Excluir apaga a conta de todos os meses.` })),
+        h("div", {}, h("b", { text: "O que fazer com " + c.nome + "?" }), h("div", { text: `Encerrar mantém o histórico e ${rec ? "o recebimento" : "a conta"} some a partir de ${monthLabel(S.mes)}. Excluir apaga de todos os meses.` })),
         h("div", { class: "grp", style: "display:flex;gap:8px;flex-wrap:wrap" },
           h("button", { class: "btn", type: "button", onclick: () => remove(false) }, `Encerrar a partir de ${MESES[parseKey(S.mes).m - 1]}`),
           h("button", { class: "btn danger", type: "button", onclick: () => remove(true) }, "Excluir de vez"),
@@ -615,12 +696,12 @@ td.bad { color: var(--bad); }
         if (hard) {
           await S.db.doc(`contas/${id}`).delete();
           for (const [k, v] of [...S.lanc]) if (v.contaId === id) await S.db.doc(`lancamentos/${k}`).delete();
-          toast(`${c.nome} excluída`);
+          toast(`${c.nome}: excluído de todos os meses`);
         } else {
           const fim = addMonths(S.mes, -1);
           if (c.inicio && fim < c.inicio) { await S.db.doc(`contas/${id}`).delete(); }
           else await S.db.doc(`contas/${id}`).update({ fim });
-          toast(`${c.nome} encerrada a partir de ${MESES[parseKey(S.mes).m - 1]}`);
+          toast(`${c.nome}: encerrado a partir de ${MESES[parseKey(S.mes).m - 1]}`);
         }
         closeModal();
       } catch (e) { writeFailed(e); }
@@ -633,7 +714,7 @@ td.bad { color: var(--bad); }
       const dia = parseInt(iDia.value, 10);
       const ini = (iIni.value || S.mes).slice(0, 7), fim = (iFim.value || "").slice(0, 7);
       const fmt = /^\d{4}-\d{2}$/;
-      if (!nome) return (err.textContent = "Escreva o nome da conta.");
+      if (!nome) return (err.textContent = rec ? "Escreva de onde vem o recebimento." : "Escreva o nome da conta.");
       if (valor == null) return (err.textContent = "Escreva o valor, por exemplo 1.250,90.");
       if (!(dia >= 1 && dia <= 31)) return (err.textContent = "O dia do vencimento vai de 1 a 31.");
       if (!fmt.test(ini) || (fim && !fmt.test(fim))) return (err.textContent = "Use meses no formato AAAA-MM, por exemplo 2026-10.");
@@ -655,9 +736,9 @@ td.bad { color: var(--bad); }
             if (nb.valor == null && nb.status !== "pago") await S.db.doc(`lancamentos/${key}`).delete();
             else await S.db.doc(`lancamentos/${key}`).set(nb);
           }
-          toast("Conta salva");
+          toast("Alterações salvas");
         } else {
-          await S.db.collection("contas").add({ ...body, criadoEm: new Date().toISOString() });
+          await S.db.collection("contas").add({ ...body, ...(rec ? { tipo: "receita" } : {}), criadoEm: new Date().toISOString() });
           toast(`${nome} adicionada`);
         }
         closeModal();
@@ -667,10 +748,12 @@ td.bad { color: var(--bad); }
   }
 
   function openImport() {
-    const ta = h("textarea", { id: "imp-txt", rows: "7", placeholder: "Conta\tValor\tVencimento\tCategoria\tStatus\nAluguel\tR$ 1.850,00\t05\tMoradia\tPago\nEnergia\tR$ 212,40\t10/10/2026\tContas de consumo\tPendente" });
+    const rec = S.view === "receb";
+    const tx = T();
+    const ta = h("textarea", { id: "imp-txt", rows: "7", placeholder: `${rec ? "Recebimento" : "Conta"}\tValor\t${rec ? "Dia" : "Vencimento"}\tCategoria\tStatus\n${tx.ex}` });
     const prev = h("div", {});
     const chk = h("input", { type: "checkbox", id: "imp-pago", checked: true });
-    const chkWrap = h("label", { class: "check", for: "imp-pago" }, chk, `Marcar como pagas em ${monthLabel(S.mes)} as linhas com status “pago”`);
+    const chkWrap = h("label", { class: "check", for: "imp-pago" }, chk, rec ? `Marcar como recebidas em ${monthLabel(S.mes)} as linhas com status “recebido”` : `Marcar como pagas em ${monthLabel(S.mes)} as linhas com status “pago”`);
     const go = h("button", { class: "btn primary", type: "button", disabled: true }, "Importar");
     const err = h("div", { class: "err", role: "alert" });
     let parsed = [];
@@ -678,19 +761,19 @@ td.bad { color: var(--bad); }
       parsed = parseImport(ta.value).rows;
       const ok = parsed.filter((r) => r.valor != null && r.dia);
       go.disabled = !ok.length;
-      go.textContent = ok.length ? `Importar ${ok.length} conta${ok.length > 1 ? "s" : ""}` : "Importar";
+      go.textContent = ok.length ? `Importar ${ok.length} ${ok.length > 1 ? tx.itens : tx.item}` : "Importar";
       chkWrap.hidden = !parsed.some((r) => r.status === "pago");
       if (!parsed.length) { prev.replaceChildren(); return; }
       const bad = parsed.length - ok.length;
       prev.replaceChildren(
         h("div", { class: "tablewrap" }, h("table", {},
-          h("thead", {}, h("tr", {}, ["Conta", "Valor", "Dia", "Categoria", "Status"].map((x) => h("th", { text: x })))),
+          h("thead", {}, h("tr", {}, [rec ? "Recebimento" : "Conta", "Valor", "Dia", "Categoria", "Status"].map((x) => h("th", { text: x })))),
           h("tbody", {}, parsed.map((r) => h("tr", {},
             h("td", { text: r.nome }),
             h("td", { class: r.valor == null ? "bad" : "num", text: r.valor == null ? "não entendi" : brl.format(r.valor) }),
             h("td", { class: r.dia ? "num" : "bad", text: r.dia || "não entendi" }),
             h("td", { text: r.categoria || "—" }),
-            h("td", { text: r.status === "pago" ? "Pago" : r.status === "pendente" ? "Pendente" : "—" })))))),
+            h("td", { text: r.status === "pago" ? tx.pillFeito : r.status === "pendente" ? tx.pillPend : "—" })))))),
         bad ? h("div", { class: "hint", style: "color:var(--bad);font-size:14px;margin-top:6px", text: `${bad} linha${bad > 1 ? "s" : ""} sem valor ou dia válido não ser${bad > 1 ? "ão" : "á"} importada${bad > 1 ? "s" : ""}. Você pode cadastrar depois.` }) : null);
     }
     ta.addEventListener("input", update);
@@ -700,33 +783,40 @@ td.bad { color: var(--bad); }
       let n = 0;
       try {
         for (const r of ok) {
-          const ref = await S.db.collection("contas").add({ nome: r.nome, valor: r.valor, dia: r.dia, categoria: r.categoria, inicio: S.mes, fim: null, obs: "", criadoEm: new Date().toISOString() });
+          const ref = await S.db.collection("contas").add({ nome: r.nome, valor: r.valor, dia: r.dia, categoria: r.categoria, inicio: S.mes, fim: null, obs: "", ...(rec ? { tipo: "receita" } : {}), criadoEm: new Date().toISOString() });
           if (chk.checked && r.status === "pago") await S.db.doc(`lancamentos/${S.mes}_${ref.id}`).set({ contaId: ref.id, mes: S.mes, status: "pago", pagoEm: isoDay(new Date()) });
           n++;
         }
-        closeModal(); toast(`${n} conta${n > 1 ? "s" : ""} importada${n > 1 ? "s" : ""}`);
+        closeModal(); toast(`${n} ${n > 1 ? tx.itens : tx.item} importado${rec ? "" : "a"}${n > 1 ? "s" : ""}`);
       } catch (e) {
-        err.textContent = n ? `${n} contas importadas antes de um erro. Confira a lista antes de importar de novo.` : "";
+        err.textContent = n ? `${n} ${tx.itens} importados antes de um erro. Confira a lista antes de importar de novo.` : "";
         go.disabled = false; writeFailed(e);
       }
     });
     openModal(h("div", { class: "modal wide", role: "dialog", "aria-labelledby": "i-title" },
-      h("h2", { id: "i-title", text: "Importar da planilha" }),
-      h("p", { style: "margin:0;color:var(--muted)" }, "No Google Planilhas, selecione as linhas das contas (pode incluir o cabeçalho), copie com Ctrl+C e cole abaixo. O app reconhece nome, valor, dia ou data de vencimento, categoria e status."),
+      h("h2", { id: "i-title", text: tx.importTit }),
+      h("p", { style: "margin:0;color:var(--muted)" }, `No Google Planilhas, selecione as linhas dos ${tx.itens} (pode incluir o cabeçalho), copie com Ctrl+C e cole abaixo. O app reconhece nome, valor, dia ou data, categoria e status.`),
       field("Linhas copiadas", ta),
       prev, chkWrap, err,
-      h("div", { class: "mactions" }, h("span", { class: "hint", style: "font-size:13px;color:var(--muted)", text: `As contas começam em ${monthLabel(S.mes)} e se repetem todo mês.` }),
+      h("div", { class: "mactions" }, h("span", { class: "hint", style: "font-size:13px;color:var(--muted)", text: `Os ${tx.itens} começam em ${monthLabel(S.mes)} e se repetem todo mês.` }),
         h("div", { class: "grp" }, h("button", { class: "btn ghost", type: "button", onclick: closeModal }, "Cancelar"), go))));
     chkWrap.hidden = true;
   }
 
   // ---------- Copiar resumo ----------
   $("btnCopy").addEventListener("click", () => {
-    const items = itemsFor(S.mes);
-    const lines = [`Contas de ${monthLabel(S.mes)}`, ["Vencimento", "Conta", "Categoria", "Valor", "Status", "Pago em"].join("\t")];
-    for (const i of items) lines.push([fmtDM(i.due), i.c.nome, i.c.categoria || "", fmtMoneyInput(i.valor), i.status === "pago" ? "Pago" : i.status === "atrasada" ? "Atrasada" : "Pendente", i.l && i.l.pagoEm ? i.l.pagoEm.split("-").reverse().join("/") : ""].join("\t"));
-    const sum = (f) => items.filter(f).reduce((s, i) => s + i.valor, 0);
-    lines.push("", `Total\t\t\t${fmtMoneyInput(sum(() => true))}`, `Pago\t\t\t${fmtMoneyInput(sum((i) => i.status === "pago"))}`, `A pagar\t\t\t${fmtMoneyInput(sum((i) => i.status !== "pago"))}`);
+    const lines = [`Resumo de ${monthLabel(S.mes)}`];
+    const tots = {};
+    for (const v of ["receb", "contas"]) {
+      const tx = TXT[v], items = itemsFor(S.mes, v);
+      const sum = (f) => items.filter(f).reduce((s, i) => s + i.valor, 0);
+      tots[v] = { feito: sum((i) => i.status === "pago"), total: sum(() => true) };
+      if (!items.length) continue;
+      lines.push("", v === "receb" ? "RECEBIMENTOS" : "CONTAS A PAGAR", ["Dia", v === "receb" ? "Recebimento" : "Conta", "Categoria", "Valor", "Status", `${tx.feito} em`].join("\t"));
+      for (const i of items) lines.push([fmtDM(i.due), i.c.nome, i.c.categoria || "", fmtMoneyInput(i.valor), i.status === "pago" ? tx.pillFeito : i.status === "atrasada" ? tx.pillLate : tx.pillPend, i.l && i.l.pagoEm ? i.l.pagoEm.split("-").reverse().join("/") : ""].join("\t"));
+      lines.push(`Total\t\t\t${fmtMoneyInput(tots[v].total)}`, `${tx.feito}\t\t\t${fmtMoneyInput(tots[v].feito)}`, `${tx.falta}\t\t\t${fmtMoneyInput(tots[v].total - tots[v].feito)}`);
+    }
+    lines.push("", `Saldo até agora\t\t\t${fmtMoneyInput(tots.receb.feito - tots.contas.feito)}`, `Saldo previsto no fim do mês\t\t\t${fmtMoneyInput(tots.receb.total - tots.contas.total)}`);
     const text = lines.join("\n");
     const fallback = () => {
       const ta = h("textarea", { id: "copy-txt", rows: "10", readonly: true }); ta.value = text;
@@ -742,6 +832,11 @@ td.bad { color: var(--bad); }
   $("btnToday").addEventListener("click", () => go(thisMonth()));
   $("btnAdd").addEventListener("click", () => openEdit(null));
   $("btnImport").addEventListener("click", openImport);
+  $("seg").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b || b.dataset.v === S.view) return;
+    S.view = b.dataset.v; try { localStorage.setItem("cc-view", S.view); } catch (err) {}
+    render();
+  });
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip"); if (!b) return;
     S.filtro = b.dataset.f; try { localStorage.setItem("cc-filtro", S.filtro); } catch (err) {}
