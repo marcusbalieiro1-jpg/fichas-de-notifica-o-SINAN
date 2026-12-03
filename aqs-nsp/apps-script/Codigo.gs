@@ -218,7 +218,7 @@ function carregar(token) {
   var contagemComentarios = contarPor_(tabela_('Comentarios').todos(), 'tarefa_id');
   var contagemEvidencias = contarPor_(tabela_('Evidencias').todos(), 'tarefa_id');
   var tarefas = tabela_('Tarefas').todos().filter(function (t) {
-    return t.situacao !== 'concluida' || dataRef_(t) >= limite;
+    return t.situacao !== 'concluida' || dataRef_(t) >= limite || String(t.concluida_em).slice(0, 10) >= limite;
   }).map(function (t) {
     return {
       id: t.id, atividade_id: t.atividade_id, referencia: t.referencia, titulo: t.titulo,
