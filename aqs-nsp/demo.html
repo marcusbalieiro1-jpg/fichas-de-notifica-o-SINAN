@@ -1,226 +1,2787 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'">
-<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2f5c">
-<meta name="color-scheme" content="light dark">
-<meta name="format-detection" content="telephone=no">
-<meta name="application-name" content="AQS e NSP">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AQS e NSP">
-<meta name="description" content="HABE · AQS e NSP — Ferramenta de Gestão de Atividades: modo demonstração, com dados fictícios.">
-<title>[Demonstração] HABE · AQS e NSP — Gestão de Atividades</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="assets/img/logo-habe.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="assets/css/aqs.css">
-<link rel="stylesheet" href="assets/css/telas-operacao.css">
-<link rel="stylesheet" href="assets/css/telas-gestao.css">
+<title>Demonstração — HABE · AQS e NSP</title>
+<style>
+/* =========================================================================
+   HABE · AQS e NSP — interface (um arquivo só, publicado pelo Apps Script)
+   Padrão visual FAB: azul-marinho, dourado e o brasão do HABE.
+   ========================================================================= */
+:root {
+  --marinho: #0b2f5c; --azul: #1b5aa8; --azul-claro: #e8f0fb; --dourado: #d99a1f; --dourado-claro: #fdf4e3;
+  --vermelho: #c62828; --vermelho-claro: #fdecea; --ambar: #a35d00; --ambar-claro: #fff4e0;
+  --verde: #1b7a4b; --verde-claro: #e6f4ec;
+  --texto: #16202c; --suave: #5b6b80; --fundo: #f3f5f9; --cartao: #fff; --borda: #dfe5ee;
+  --raio: 14px; --sombra: 0 1px 2px rgba(11,47,92,.06), 0 8px 24px rgba(11,47,92,.08);
+  --fonte: "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--fonte); font-size: 16px; line-height: 1.5; color: var(--texto); background: var(--fundo);
+  -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.oculto { display: none !important; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 3px solid rgba(217,154,31,.7); outline-offset: 2px; }
+
+/* ---------- topo e navegação ---------- */
+.topo { background: linear-gradient(135deg, var(--marinho), #164a8a); color: #fff; position: sticky; top: 0; z-index: 20;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.topo__barra { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; }
+.topo__brasao { height: 42px; width: auto; flex: none; }
+.topo__titulo { flex: 1; min-width: 0; line-height: 1.2; }
+.topo__titulo strong { display: block; font-size: 1.1rem; letter-spacing: .03em; }
+.topo__titulo span { font-size: .78rem; color: #bcd4f0; }
+.topo__usuario { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--dourado); color: var(--marinho); font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; font-size: .82rem; flex: none; }
+.botao-topo { background: rgba(255,255,255,.12); border: 0; color: #fff; width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; }
+.botao-topo:hover { background: rgba(255,255,255,.25); }
+.abas { max-width: 1000px; margin: 0 auto; display: flex; gap: .25rem; padding: 0 .75rem; }
+.aba { background: none; border: 0; color: #cfe0f5; font-weight: 600; padding: .6rem .9rem; border-bottom: 3px solid transparent;
+  display: inline-flex; align-items: center; gap: .4rem; }
+.aba:hover { color: #fff; }
+.aba--ativa { color: #fff; border-bottom-color: var(--dourado); }
+.contador { background: var(--dourado); color: var(--marinho); border-radius: 999px; font-size: .7rem; font-weight: 800;
+  min-width: 18px; padding: 0 5px; text-align: center; line-height: 18px; }
+.barra-baixo { display: none; }
+.icone { width: 20px; height: 20px; flex: none; }
+
+/* ---------- conteúdo ---------- */
+.conteudo { max-width: 1000px; margin: 0 auto; padding: 1.1rem 1rem 3rem; }
+.cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra);
+  padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.cartao__topo { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; flex-wrap: wrap; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.05rem; }
+.titulo-secao { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--suave);
+  margin: 1.2rem 0 .5rem; display: flex; align-items: center; gap: .5rem; }
+.suave { color: var(--suave); }
+.pequeno { font-size: .85rem; }
+
+.saudacao { background: linear-gradient(135deg, var(--marinho), #1d4f8f); color: #fff; border: 0; position: relative; overflow: hidden; }
+.saudacao::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--dourado); }
+.saudacao small { color: var(--dourado); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; }
+.saudacao h1 { font-size: 1.45rem; margin: .15rem 0; }
+.saudacao p { margin: 0; color: #d6e4f7; }
+
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-bottom: 1rem; }
+.numero { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: .8rem .9rem;
+  box-shadow: var(--sombra); border-top: 4px solid var(--azul); }
+.numero b { display: block; font-size: 1.8rem; line-height: 1.1; }
+.numero span { font-size: .78rem; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.numero--vermelho { border-top-color: var(--vermelho); } .numero--vermelho b { color: var(--vermelho); }
+.numero--ambar { border-top-color: var(--dourado); } .numero--ambar b { color: var(--ambar); }
+.numero--verde { border-top-color: var(--verde); } .numero--verde b { color: var(--verde); }
+
+/* ---------- tarefas ---------- */
+.lista { display: grid; gap: .5rem; }
+.tarefa { display: flex; align-items: center; gap: .75rem; background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: 12px; padding: .65rem .75rem; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.tarefa:hover { box-shadow: var(--sombra); transform: translateY(-1px); }
+.tarefa--atrasada { border-left: 5px solid var(--vermelho); }
+.tarefa--hoje { border-left: 5px solid var(--dourado); }
+.tarefa--feita { opacity: .72; }
+.tarefa--feita .tarefa__titulo { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.3); }
+.marcar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #b8c4d4; background: #fff; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; color: transparent; }
+.marcar:hover { border-color: var(--verde); color: var(--verde); }
+.marcar--feito { background: var(--verde); border-color: var(--verde); color: #fff; }
+.marcar:disabled { cursor: default; opacity: .5; }
+.tarefa__corpo { flex: 1; min-width: 0; }
+.tarefa__titulo { font-weight: 650; overflow-wrap: anywhere; }
+.tarefa__sub { font-size: .82rem; color: var(--suave); display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; margin-top: .1rem; }
+.selo { display: inline-flex; align-items: center; gap: .25rem; border-radius: 999px; padding: .05rem .55rem; font-size: .74rem;
+  font-weight: 800; white-space: nowrap; border: 1px solid transparent; }
+.selo--vermelho { background: var(--vermelho-claro); color: var(--vermelho); border-color: #f2b8b5; }
+.selo--ambar { background: var(--ambar-claro); color: var(--ambar); border-color: #f0d09a; }
+.selo--verde { background: var(--verde-claro); color: var(--verde); border-color: #b5dcc6; }
+.selo--azul { background: var(--azul-claro); color: var(--azul); border-color: #c8d9f2; }
+.selo--cinza { background: var(--fundo); color: var(--suave); border-color: var(--borda); }
+.selo--dourado { background: var(--dourado); color: var(--marinho); }
+.vazio { text-align: center; padding: 1.4rem 1rem; color: var(--suave); }
+.vazio b { display: block; font-size: 1.05rem; color: var(--texto); margin-bottom: .2rem; }
+
+/* ---------- avisos ---------- */
+.aviso { border-left: 5px solid var(--azul); }
+.aviso--urgente { border-left-color: var(--vermelho); background: #fffafa; }
+.aviso h3 { font-size: 1rem; }
+.aviso p { margin: .35rem 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- progresso ---------- */
+.pessoa { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto; gap: .7rem; align-items: center; padding: .35rem 0; }
+.pessoa__nome { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trilho { height: 14px; border-radius: 999px; background: var(--fundo); border: 1px solid var(--borda); overflow: hidden; }
+.trilho__cheio { height: 100%; background: linear-gradient(90deg, #2e9a63, var(--verde)); border-radius: 999px; }
+.trilho__cheio--medio { background: linear-gradient(90deg, #e0a93a, var(--dourado)); }
+.trilho__cheio--baixo { background: linear-gradient(90deg, #e05a5a, var(--vermelho)); }
+.pessoa__valor { font-size: .85rem; font-weight: 700; text-align: right; min-width: 5.5rem; }
+
+/* ---------- formulários e botões ---------- */
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid transparent;
+  background: var(--azul); color: #fff; font-weight: 650; border-radius: 10px; padding: .6rem 1rem; min-height: 42px; }
+.botao:hover { filter: brightness(1.07); }
+.botao:disabled { opacity: .55; cursor: default; }
+.botao--sec { background: #fff; color: var(--azul); border-color: var(--borda); }
+.botao--perigo { background: #fff; color: var(--vermelho); border-color: #f2b8b5; }
+.botao--verde { background: var(--verde); }
+.botao--ouro { background: var(--dourado); color: var(--marinho); }
+.botao--bloco { width: 100%; }
+.botao--peq { min-height: 34px; padding: .3rem .7rem; font-size: .85rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.campo { margin-bottom: .85rem; }
+.campo label, .rotulo { display: block; font-weight: 650; font-size: .88rem; margin-bottom: .3rem; }
+.campo small { display: block; color: var(--suave); font-size: .8rem; margin-top: .2rem; }
+input[type=text], input[type=email], input[type=password], input[type=date], select, textarea {
+  width: 100%; padding: .65rem .75rem; border: 1px solid var(--borda); border-radius: 10px; background: #fff; min-height: 44px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(27,90,168,.18); }
+textarea { min-height: 84px; resize: vertical; }
+.erro { color: var(--vermelho); font-size: .88rem; margin: .2rem 0 .6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { border: 1px solid var(--borda); background: #fff; border-radius: 999px; padding: .35rem .8rem; font-size: .85rem;
+  font-weight: 650; color: var(--suave); min-height: 36px; }
+.chip--ativo { background: var(--azul); border-color: var(--azul); color: #fff; }
+label.chip { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+label.chip input { accent-color: var(--azul); }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+.opcao { border: 2px solid var(--borda); background: #fff; border-radius: 12px; padding: .6rem .7rem; text-align: left; }
+.opcao b { display: block; }
+.opcao span { font-size: .8rem; color: var(--suave); }
+.opcao--ativa { border-color: var(--azul); background: var(--azul-claro); }
+.segmentos { display: flex; background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; padding: 3px; gap: 3px; }
+.segmento { flex: 1; border: 0; background: none; border-radius: 9px; padding: .55rem .4rem; font-weight: 650; color: var(--suave); min-height: 42px; }
+.segmento--ativo { background: #fff; color: var(--marinho); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.segmento--concluida.segmento--ativo { background: var(--verde); color: #fff; }
+.mes { display: flex; align-items: center; gap: .5rem; }
+.mes strong { min-width: 9.5rem; text-align: center; }
+.linha-item { display: flex; align-items: center; gap: .75rem; padding: .7rem .2rem; border-bottom: 1px solid var(--borda); }
+.linha-item:last-child { border-bottom: 0; }
+.linha-item__corpo { flex: 1; min-width: 0; }
+.linha-item__corpo b { overflow-wrap: anywhere; }
+
+/* ---------- painel (detalhe e formulários) ---------- */
+.fundo-painel { position: fixed; inset: 0; background: rgba(8,20,36,.55); z-index: 50; display: flex; justify-content: flex-end; }
+.painel { width: min(560px, 100%); height: 100%; background: var(--cartao); overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  animation: entrar .18s ease-out; }
+@keyframes entrar { from { transform: translateX(30px); opacity: .5; } }
+.painel__topo { position: sticky; top: 0; background: var(--cartao); border-bottom: 1px solid var(--borda); padding: .9rem 1rem;
+  display: flex; gap: .75rem; align-items: flex-start; z-index: 1; }
+.painel__topo h2 { flex: 1; font-size: 1.1rem; overflow-wrap: anywhere; }
+.fechar { border: 0; background: var(--fundo); width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; flex: none; }
+.painel__corpo { padding: 1rem; }
+.painel__corpo section { margin-bottom: 1.3rem; }
+.dados { display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; font-size: .92rem; margin: 0 0 .7rem; }
+.dados dt { color: var(--suave); font-weight: 650; }
+.dados dd { margin: 0; }
+.descricao { background: var(--fundo); border-radius: 10px; padding: .6rem .75rem; white-space: pre-wrap; font-size: .92rem; }
+.alerta-lgpd { background: var(--ambar-claro); border: 1px solid #f0d09a; border-radius: 10px; padding: .5rem .7rem; font-size: .82rem; margin-bottom: .6rem; }
+.arquivo { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--borda); border-radius: 10px; padding: .5rem .6rem; margin-bottom: .4rem; }
+.arquivo__nome { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.arquivo__nome small { display: block; color: var(--suave); }
+.comentario { background: var(--fundo); border-radius: 12px; padding: .55rem .75rem; margin-bottom: .45rem; }
+.comentario--chefia { background: var(--dourado-claro); border: 1px solid #f0d09a; }
+.comentario header { display: flex; align-items: center; gap: .45rem; font-size: .82rem; margin-bottom: .15rem; }
+.comentario p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.senha-box { background: var(--marinho); color: #fff; border-radius: 12px; padding: 1rem; text-align: center; }
+.senha-box code { display: block; font-size: 1.6rem; letter-spacing: .12em; font-weight: 800; color: var(--dourado); margin: .3rem 0 .6rem;
+  user-select: all; }
+
+/* ---------- login ---------- */
+.tela-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem 1rem;
+  background: radial-gradient(circle at 20% 10%, #1d4f8f 0, var(--marinho) 55%, #071d3a 100%); }
+.cartao-login { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 1.6rem 1.4rem; box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  border-top: 5px solid var(--dourado); }
+.cartao-login__cabeca { text-align: center; margin-bottom: 1.1rem; }
+.cartao-login__cabeca img { height: 96px; }
+.cartao-login__cabeca h1 { font-size: 1.35rem; color: var(--marinho); margin-top: .4rem; }
+.cartao-login__cabeca p { margin: .1rem 0 0; color: var(--suave); font-size: .9rem; }
+.demo-perfis { display: grid; gap: .4rem; margin-bottom: 1rem; }
+.demo-perfis button { text-align: left; border: 1px solid var(--borda); background: var(--fundo); border-radius: 10px; padding: .5rem .7rem; }
+.demo-perfis button b { color: var(--marinho); }
+.rodape-login { text-align: center; font-size: .8rem; color: var(--suave); margin-top: 1rem; }
+
+/* ---------- avisos flutuantes ---------- */
+#torradas { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 80; display: grid; gap: .4rem; width: min(92vw, 420px); }
+.torrada { background: var(--marinho); color: #fff; padding: .7rem 1rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: .92rem; }
+.torrada--erro { background: var(--vermelho); }
+.torrada--ok { background: var(--verde); }
+.carregando { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: 3rem 1rem; color: var(--suave); }
+.girando { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--borda); border-top-color: var(--azul); animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.faixa-demo { background: repeating-linear-gradient(45deg, #b71c1c, #b71c1c 12px, #c62828 12px, #c62828 24px); color: #fff;
+  text-align: center; font-size: .8rem; font-weight: 800; padding: .3rem .5rem; position: relative; z-index: 30; }
+.faixa-demo button { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
+  padding: .05rem .6rem; font-size: .75rem; font-weight: 700; margin-left: .3rem; }
+
+/* ---------- celular ---------- */
+@media (max-width: 720px) {
+  .abas, .topo__usuario > span:first-child { display: none; }
+  .faixa-demo { font-size: .72rem; }
+  .topo__barra { padding: .5rem .8rem; }
+  .topo__brasao { height: 36px; }
+  .conteudo { padding: .9rem .8rem calc(5.5rem + env(safe-area-inset-bottom)); }
+  .numeros { grid-template-columns: repeat(2, 1fr); }
+  .barra-baixo { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--borda);
+    box-shadow: 0 -4px 16px rgba(11,47,92,.08); padding-bottom: env(safe-area-inset-bottom); }
+  .barra-baixo button { flex: 1; border: 0; background: none; padding: .45rem .2rem .5rem; font-size: .72rem; font-weight: 700;
+    color: var(--suave); display: flex; flex-direction: column; align-items: center; gap: .15rem; position: relative; min-height: 58px; }
+  .barra-baixo button.ativa { color: var(--marinho); }
+  .barra-baixo button.ativa::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; background: var(--dourado); border-radius: 0 0 3px 3px; }
+  .barra-baixo .contador { position: absolute; top: 4px; right: calc(50% - 22px); }
+  .painel { width: 100%; }
+  #torradas { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  .pessoa { grid-template-columns: 1fr auto; }
+  .pessoa .trilho { grid-column: 1 / -1; grid-row: 2; }
+  .saudacao h1 { font-size: 1.25rem; }
+}
+@media print { .topo, .barra-baixo, #torradas { display: none !important; } }
+</style>
 </head>
-<body class="com-faixa-demo">
+<body>
+<div id="app"><div class="carregando"><span class="girando"></span> Carregando…</div></div>
+<div id="painel"></div>
+<div id="torradas" aria-live="polite"></div>
+<script>
+/* ===== gerado por scripts/gerar-demo.mjs — não edite à mão ===== */
+/* =========================================================================
+   HABE · AQS e NSP — simulador do Google Apps Script
+   Imita, em memória, só o que o Codigo.gs usa: SpreadsheetApp, DriveApp,
+   Utilities, CacheService, PropertiesService, LockService, HtmlService e
+   ScriptApp. Serve a dois propósitos:
+     • a DEMONSTRAÇÃO (demo.html) roda o MESMO Codigo.gs no navegador;
+     • os TESTES (testes/servidor.mjs) rodam o Codigo.gs no Node.
+   Não é usado na instalação real — lá quem responde é o próprio Google.
+   ========================================================================= */
 
-<!--
-  HABE · AQS e NSP — Ferramenta de Gestão de Atividades — MODO DEMONSTRAÇÃO.
+var SimuladorAQS = (function () {
+  'use strict';
 
-  Mesmas telas do sistema oficial (index.html), mas com o adaptador ApiDemo:
-  dados fictícios gerados no próprio navegador (assets/js/dados-demo.js),
-  guardados só nesta aba (sessionStorage). Nenhuma requisição sai daqui —
-  a CSP desta página nem permite conexão com o Supabase.
-  Serve para treinar a equipe e apresentar a ferramenta. Na tela de login,
-  os botões "Entrar como …" escolhem o perfil; qualquer senha é aceita.
+  /* ---------- SHA-256 síncrono (o Utilities.computeDigest é síncrono) ---------- */
 
-  Este arquivo espelha index.html linha a linha (mesma casca); só mudam a
-  CSP, o título, esta faixa e os scripts do adaptador. Ao mudar a casca,
-  mude as duas páginas.
--->
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
 
-<div class="faixa-demo" role="note" aria-label="Modo demonstração">
-  <span class="faixa-demo__texto">MODO DEMONSTRAÇÃO<span class="faixa-demo__extra"> — dados fictícios; nada é gravado em servidor</span></span>
-  <button type="button" class="faixa-demo__botao" id="botaoReiniciarDemo" title="Descarta tudo o que foi feito e volta aos dados fictícios iniciais">Reiniciar demonstração</button>
-</div>
+  function sha256(bytes) {
+    var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var len = bytes.length;
+    var total = ((len + 9 + 63) >> 6) << 6;
+    var m = new Uint8Array(total);
+    m.set(bytes);
+    m[len] = 0x80;
+    var bits = len * 8;
+    m[total - 4] = (bits >>> 24) & 255; m[total - 3] = (bits >>> 16) & 255;
+    m[total - 2] = (bits >>> 8) & 255; m[total - 1] = bits & 255;
+    m[total - 5] = Math.floor(bits / 4294967296) & 255;
+    var w = new Array(64);
+    for (var off = 0; off < total; off += 64) {
+      for (var i = 0; i < 16; i++) {
+        w[i] = (m[off + i * 4] << 24) | (m[off + i * 4 + 1] << 16) | (m[off + i * 4 + 2] << 8) | m[off + i * 4 + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = ror(w[i - 15], 7) ^ ror(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = ror(w[i - 2], 17) ^ ror(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (hh + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        var t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    var out = [];
+    h.forEach(function (x) { out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); });
+    return out;
+  }
+  function ror(x, n) { return (x >>> n) | (x << (32 - n)); }
 
-<a class="so-leitor-tela pular-conteudo" href="#conteudo">Ir direto ao conteúdo</a>
+  function utf8(texto) {
+    return Array.prototype.slice.call(new TextEncoder().encode(String(texto)));
+  }
+  /* O Apps Script trabalha com bytes "com sinal" (-128…127). */
+  function comSinal(bytes) { return bytes.map(function (b) { return b > 127 ? b - 256 : b; }); }
+  function semSinal(bytes) { return Array.prototype.map.call(bytes, function (b) { return b & 255; }); }
 
-<!-- Ícones (SVG de linha), usados com <svg class="icone"><use href="#i-…"></use></svg>. -->
-<svg class="sprite-icones" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></symbol>
-  <symbol id="i-quadro" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.5 4v16M14.5 4v16"/></symbol>
-  <symbol id="i-atividades" viewBox="0 0 24 24"><path d="m4 6.5 1.6 1.6L8.5 5.2"/><path d="m4 12.5 1.6 1.6 2.9-2.9"/><path d="m4 18.5 1.6 1.6 2.9-2.9"/><path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></symbol>
-  <symbol id="i-avisos" viewBox="0 0 24 24"><path d="M4 10.2v3.6a1 1 0 0 0 1 1h2.3L14 19V5L7.3 9.2H5a1 1 0 0 0-1 1z"/><path d="M17.2 9a4.2 4.2 0 0 1 0 6"/><path d="M8 15v3.6a1.4 1.4 0 0 0 2.8 0v-2"/></symbol>
-  <symbol id="i-relatorios" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".6"/><rect x="10.5" y="6" width="3" height="11" rx=".6"/><rect x="15.5" y="9" width="3" height="8" rx=".6"/></symbol>
-  <symbol id="i-plano" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></symbol>
-  <symbol id="i-equipe" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14.2a5.8 5.8 0 0 1 3.5 5.3"/></symbol>
-  <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
-  <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></symbol>
-  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14.5 4.5H18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3.5"/><path d="m9.5 8-4 4 4 4"/><path d="M5.7 12H15"/></symbol>
-  <symbol id="i-tema" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
-  <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor"/></symbol>
-  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/></symbol>
-  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.6c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></symbol>
-  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6"/><path d="m16.5 6.5 2.5 2.5"/><path d="m14.5 8.5 1.8 1.8"/></symbol>
-  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/></symbol>
-  <symbol id="i-comentario" viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5a2 2 0 0 1-2-2z"/></symbol>
-  <symbol id="i-missao" viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 5h11l-2.2 3.7 2.2 3.8h-11"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.2"/><path d="M12 17.1v.1"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5"/><path d="M12 8v.1"/></symbol>
-  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
-  <symbol id="i-dispositivos" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="14" height="10" rx="1.5"/><path d="M6 18.5h7M9.5 14.5v4"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.2"/></symbol>
-  <symbol id="i-recarregar" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
-  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.5h12l2.5 8v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"/></symbol>
-</svg>
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  function base64Encode(bytes) {
+    var b = semSinal(bytes), s = '';
+    for (var i = 0; i < b.length; i += 3) {
+      var n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);
+      s += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] +
+        (i + 1 < b.length ? B64[(n >> 6) & 63] : '=') + (i + 2 < b.length ? B64[n & 63] : '=');
+    }
+    return s;
+  }
+  function base64Decode(texto) {
+    var s = String(texto).replace(/[^A-Za-z0-9+/]/g, '');
+    if (/[^A-Za-z0-9+/=\s]/.test(String(texto))) { throw new Error('Não é base64.'); }
+    var out = [];
+    for (var i = 0; i < s.length; i += 4) {
+      var n = (B64.indexOf(s[i]) << 18) | (B64.indexOf(s[i + 1]) << 12) |
+        ((s[i + 2] ? B64.indexOf(s[i + 2]) : 0) << 6) | (s[i + 3] ? B64.indexOf(s[i + 3]) : 0);
+      out.push((n >> 16) & 255);
+      if (s[i + 2]) { out.push((n >> 8) & 255); }
+      if (s[i + 3]) { out.push(n & 255); }
+    }
+    return comSinal(out);
+  }
 
-<!-- Tela de acesso: login, código do segundo fator, troca obrigatória de
-     senha e "configuração pendente" — montadas por assets/js/sessao.js. -->
-<div class="tela-acesso" id="telaAcesso">
-  <div class="cartao-acesso">
-    <div class="cartao-acesso__marca">
-      <img class="cartao-acesso__brasao" src="assets/img/logo-habe.svg" alt="Brasão do Hospital de Aeronáutica de Belém" width="100" height="120">
-      <h1 class="cartao-acesso__titulo">HABE · AQS e NSP</h1>
-      <p class="cartao-acesso__subtitulo">Ferramenta de Gestão de Atividades</p>
-    </div>
-    <div class="carregando" role="status">Carregando…</div>
-    <noscript>
-      <div class="aviso aviso--urgente"><div><strong>JavaScript desativado</strong>
-        Este sistema precisa do JavaScript para funcionar. Ative-o no navegador e recarregue a página.</div></div>
-    </noscript>
-  </div>
-</div>
+  function uuid() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) { return crypto.randomUUID(); }
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
 
-<!-- Aplicativo: fica oculto (e vazio) até o login. Ao sair, app.js esvazia
-     páginas, cabeçalho e menus: nenhum dado fica no DOM. -->
-<div id="telaApp" class="oculto">
-  <header class="cabecalho">
-    <div class="cabecalho__topo">
-      <img class="cabecalho__logo" src="assets/img/logo-habe.svg" alt="Brasão do Hospital de Aeronáutica de Belém" width="40" height="48">
-      <div class="cabecalho__titulo">
-        <strong id="cabecalhoNome">HABE · AQS e NSP</strong>
-        <span id="cabecalhoSubtitulo">Ferramenta de Gestão de Atividades</span>
-      </div>
-      <a class="usuario-chip" id="usuarioChip" href="#/conta" title="Minha conta"></a>
-      <div class="cabecalho__acoes">
-        <div class="sino-envoltorio">
-          <button class="botao-icone sino" id="botaoSino" type="button" aria-expanded="false" aria-controls="menuNotificacoes" aria-label="Notificações" title="Notificações">
-            <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sino"></use></svg>
-            <span class="sino__contador oculto" id="contadorSino" aria-hidden="true">0</span>
-          </button>
-          <div class="menu-notificacoes oculto" id="menuNotificacoes" role="region" aria-label="Notificações"></div>
-        </div>
-        <button class="botao-icone" id="botaoTema" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
-          <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-tema"></use></svg>
-        </button>
-        <button class="botao-icone so-computador" id="botaoSair" type="button" aria-label="Sair do sistema" title="Sair do sistema">
-          <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sair"></use></svg>
-        </button>
-      </div>
-    </div>
+  /* Só os dois formatos que o Codigo.gs usa. */
+  function formatDate(data, fuso, padrao) {
+    var p = {};
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(data).forEach(function (x) { p[x.type] = x.value; });
+    var dia = p.year + '-' + p.month + '-' + p.day;
+    if (padrao === 'yyyy-MM-dd') { return dia; }
+    if (padrao === 'yyyy-MM-dd HH:mm:ss') { return dia + ' ' + p.hour + ':' + p.minute + ':' + p.second; }
+    throw new Error('Formato de data não simulado: ' + padrao);
+  }
 
-    <nav class="navegacao" aria-label="Navegação principal">
-      <ul class="navegacao__lista">
-        <li><a href="#/inicio" data-rota="inicio">Início</a></li>
-        <li><a href="#/quadro" data-rota="quadro">Quadro</a></li>
-        <li><a href="#/atividades" data-rota="atividades">Atividades</a></li>
-        <li><a href="#/avisos" data-rota="avisos">Avisos<span class="navegacao__contador oculto" data-contador="avisos">0</span></a></li>
-        <li><a href="#/relatorios" data-rota="relatorios">Relatórios</a></li>
-        <li><a href="#/plano" data-rota="plano">Plano</a></li>
-        <li><a href="#/equipe" data-rota="equipe">Equipe</a></li>
-      </ul>
-    </nav>
-  </header>
+  /* ---------- ambiente ---------- */
 
-  <div class="cabecalho-impressao cabecalho-impressao--casca">
-    <img src="assets/img/logo-habe.svg" alt="" width="45" height="54">
-    <div>
-      <strong>Hospital de Aeronáutica de Belém</strong>
-      <span>Assessoria de Qualidade e Segurança · Núcleo de Segurança do Paciente</span>
-      <span>Ferramenta de Gestão de Atividades</span>
-    </div>
-  </div>
+  function criarAmbiente(estadoInicial, opcoes) {
+    opcoes = opcoes || {};
+    var estado = estadoInicial || { planilha: { id: 'planilha-demo', abas: [] }, props: {}, cache: {}, arquivos: {}, pastas: {} };
+    var agoraMs = opcoes.agora || function () { return Date.now(); };
+    var ui = { alertas: [], respostas: [], celulaAtiva: null };
 
-  <main class="conteudo" id="conteudo" tabindex="-1">
-    <section class="pagina oculto" id="pagina-inicio" aria-label="Início"></section>
-    <section class="pagina oculto" id="pagina-quadro" aria-label="Quadro"></section>
-    <section class="pagina oculto" id="pagina-atividades" aria-label="Atividades"></section>
-    <section class="pagina oculto" id="pagina-avisos" aria-label="Avisos"></section>
-    <section class="pagina oculto" id="pagina-relatorios" aria-label="Relatórios"></section>
-    <section class="pagina oculto" id="pagina-plano" aria-label="Plano de Atividades"></section>
-    <section class="pagina oculto" id="pagina-equipe" aria-label="Equipe"></section>
-    <section class="pagina oculto" id="pagina-conta" aria-label="Minha conta"></section>
-  </main>
+    /* --- planilha --- */
+    function Aba(dados) {
+      var self = this;
+      this._d = dados;
+      this.getName = function () { return dados.nome; };
+      this.getMaxRows = function () { return dados.maxRows; };
+      this.getMaxColumns = function () { return dados.maxCols; };
+      this.getLastRow = function () {
+        for (var i = dados.linhas.length - 1; i >= 0; i--) {
+          if (dados.linhas[i] && dados.linhas[i].some(function (v) { return v !== '' && v !== null && v !== undefined; })) { return i + 1; }
+        }
+        return 0;
+      };
+      this.insertRowsAfter = function (apos, n) { dados.maxRows += n; return self; };
+      this.insertColumnsAfter = function (apos, n) { dados.maxCols += n; return self; };
+      this.setFrozenRows = function () { return self; };
+      this.deleteRow = function (r) {
+        if (r < 1 || r > dados.maxRows) { throw new Error('Linha fora da planilha.'); }
+        dados.linhas.splice(r - 1, 1);
+        dados.maxRows--;
+        return self;
+      };
+      this.appendRow = function (valores) {
+        var r = self.getLastRow() + 1;
+        if (r > dados.maxRows) { dados.maxRows = r; }
+        dados.linhas[r - 1] = valores.map(function (v) { return v === null || v === undefined ? '' : v; });
+        return self;
+      };
+      this.getActiveCell = function () {
+        return { getRow: function () { return ui.celulaAtiva || 1; } };
+      };
+      this.getRange = function (r, c, nr, nc) {
+        nr = nr || 1; nc = nc || 1;
+        if (r < 1 || c < 1 || r + nr - 1 > dados.maxRows || c + nc - 1 > dados.maxCols) {
+          throw new Error('As coordenadas do intervalo estão fora das dimensões da planilha.');
+        }
+        var faixa = {
+          getValues: function () {
+            var out = [];
+            for (var i = 0; i < nr; i++) {
+              var linha = dados.linhas[r - 1 + i] || [];
+              var l = [];
+              for (var j = 0; j < nc; j++) { var v = linha[c - 1 + j]; l.push(v === undefined || v === null ? '' : v); }
+              out.push(l);
+            }
+            return out;
+          },
+          setValues: function (m) {
+            if (m.length !== nr || m.some(function (l) { return l.length !== nc; })) {
+              throw new Error('O tamanho dos dados não corresponde ao intervalo.');
+            }
+            for (var i = 0; i < nr; i++) {
+              var linha = dados.linhas[r - 1 + i] || (dados.linhas[r - 1 + i] = []);
+              for (var j = 0; j < nc; j++) { linha[c - 1 + j] = m[i][j]; }
+            }
+            return faixa;
+          },
+          setNumberFormat: function () { return faixa; },
+          setFontWeight: function () { return faixa; },
+          setBackground: function () { return faixa; },
+          setFontColor: function () { return faixa; }
+        };
+        return faixa;
+      };
+    }
 
-  <div class="rodape-impressao rodape-impressao--casca" id="rodapeImpressao"></div>
+    var cacheAbas = {};
+    function abaDe(dados) { return cacheAbas[dados.nome] || (cacheAbas[dados.nome] = new Aba(dados)); }
 
-  <footer class="rodape">
-    <p class="mb-0"><span class="rodape__marca">HABE · AQS e NSP</span> · uso interno — informações protegidas pela LGPD; os acessos são registrados.</p>
-    <span class="rodape__modo" id="rodapeModo"></span>
-  </footer>
+    var planilha = {
+      getId: function () { return estado.planilha.id; },
+      getSheetByName: function (nome) {
+        var d = estado.planilha.abas.filter(function (a) { return a.nome === nome; })[0];
+        return d ? abaDe(d) : null;
+      },
+      insertSheet: function (nome) {
+        var d = { nome: nome, linhas: [], maxRows: 1000, maxCols: 26 };
+        estado.planilha.abas.push(d);
+        return abaDe(d);
+      },
+      getSheets: function () { return estado.planilha.abas.map(abaDe); },
+      deleteSheet: function (aba) {
+        estado.planilha.abas = estado.planilha.abas.filter(function (a) { return a !== aba._d; });
+        delete cacheAbas[aba._d.nome];
+      }
+    };
 
-  <nav class="barra-inferior" aria-label="Navegação principal (celular)">
-    <a class="barra-inferior__item" href="#/inicio" data-rota="inicio">
-      <span class="barra-inferior__icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-inicio"></use></svg></span>
-      <span class="barra-inferior__rotulo">Início</span>
-    </a>
-    <a class="barra-inferior__item" href="#/quadro" data-rota="quadro">
-      <span class="barra-inferior__icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-quadro"></use></svg></span>
-      <span class="barra-inferior__rotulo">Quadro</span>
-    </a>
-    <a class="barra-inferior__item" href="#/avisos" data-rota="avisos">
-      <span class="barra-inferior__icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-avisos"></use></svg><span class="contador contador--urgente oculto" data-contador="avisos">0</span></span>
-      <span class="barra-inferior__rotulo">Avisos</span>
-    </a>
-    <a class="barra-inferior__item" href="#/atividades" data-rota="atividades">
-      <span class="barra-inferior__icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-atividades"></use></svg></span>
-      <span class="barra-inferior__rotulo">Atividades</span>
-    </a>
-    <button class="barra-inferior__item" id="botaoMais" type="button" aria-expanded="false" aria-controls="menuMais">
-      <span class="barra-inferior__icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></span>
-      <span class="barra-inferior__rotulo">Mais</span>
-    </button>
-  </nav>
+    var botoes = { OK: 'OK', CANCEL: 'CANCEL' };
+    var SpreadsheetApp = {
+      getActiveSpreadsheet: function () { return planilha; },
+      openById: function () { return planilha; },
+      getActiveSheet: function () { return planilha.getSheetByName('Usuarios'); },
+      getUi: function () {
+        return {
+          ButtonSet: { OK: 'OK', OK_CANCEL: 'OK_CANCEL' },
+          Button: botoes,
+          alert: function (titulo, texto) { ui.alertas.push({ titulo: titulo, texto: texto || '' }); return botoes.OK; },
+          prompt: function () {
+            var r = ui.respostas.shift();
+            return {
+              getSelectedButton: function () { return r === null || r === undefined ? botoes.CANCEL : botoes.OK; },
+              getResponseText: function () { return r || ''; }
+            };
+          },
+          createMenu: function () {
+            var menu = { addItem: function () { return menu; }, addSeparator: function () { return menu; }, addToUi: function () {} };
+            return menu;
+          }
+        };
+      }
+    };
 
-  <div class="menu-mais__fundo oculto" id="menuMaisFundo"></div>
-  <div class="menu-mais oculto" id="menuMais" role="region" aria-label="Mais opções">
-    <div class="menu-mais__identidade" id="menuMaisIdentidade"></div>
-    <ul class="menu-mais__lista">
-      <li><a class="menu-mais__item" href="#/relatorios" data-rota="relatorios"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-relatorios"></use></svg>Relatórios</a></li>
-      <li><a class="menu-mais__item" href="#/plano" data-rota="plano"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-plano"></use></svg>Plano de Atividades</a></li>
-      <li><a class="menu-mais__item" href="#/equipe" data-rota="equipe"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-equipe"></use></svg>Equipe</a></li>
-      <li><a class="menu-mais__item" href="#/conta" data-rota="conta"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-conta"></use></svg>Minha conta</a></li>
-      <li class="menu-mais__divisor" aria-hidden="true"></li>
-      <li><button class="menu-mais__item menu-mais__item--sair" type="button" id="botaoSairMais"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sair"></use></svg>Sair</button></li>
-    </ul>
-  </div>
-</div>
+    /* --- Drive --- */
+    function arquivo(id) {
+      return {
+        getId: function () { return id; },
+        getBlob: function () {
+          var a = estado.arquivos[id];
+          if (!a) { throw new Error('Arquivo não encontrado no Drive (na demonstração, os anexos somem ao recarregar).'); }
+          return { getBytes: function () { return base64Decode(a.base64); }, getContentType: function () { return a.tipo; } };
+        },
+        setTrashed: function () { delete estado.arquivos[id]; }
+      };
+    }
+    function pasta(id) {
+      return {
+        getId: function () { return id; },
+        createFile: function (blob) {
+          var novo = uuid();
+          estado.arquivos[novo] = { nome: blob.nome, tipo: blob.tipo, base64: base64Encode(blob.bytes), pasta: id };
+          return arquivo(novo);
+        }
+      };
+    }
+    var DriveApp = {
+      createFolder: function (nome) { var id = uuid(); estado.pastas[id] = nome; return pasta(id); },
+      getFolderById: function (id) { if (!estado.pastas[id]) { throw new Error('Pasta não encontrada.'); } return pasta(id); },
+      getFileById: function (id) { if (!estado.arquivos[id]) { throw new Error('Arquivo não encontrado.'); } return arquivo(id); }
+    };
 
-<div id="painelDetalhe"></div>
-<div class="avisos-flutuantes" id="avisosFlutuantes" aria-live="polite"></div>
+    /* --- Utilities, cache, propriedades, trava --- */
+    var Utilities = {
+      DigestAlgorithm: { SHA_256: 'SHA_256' },
+      Charset: { UTF_8: 'UTF_8' },
+      computeDigest: function (alg, valor) {
+        var bytes = typeof valor === 'string' ? utf8(valor) : semSinal(valor);
+        return comSinal(sha256(bytes));
+      },
+      getUuid: uuid,
+      base64Encode: base64Encode,
+      base64Decode: base64Decode,
+      newBlob: function (bytes, tipo, nome) { return { bytes: bytes, tipo: tipo, nome: nome, getBytes: function () { return bytes; } }; },
+      formatDate: formatDate,
+      sleep: function () {}
+    };
+    var CacheService = {
+      getScriptCache: function () {
+        return {
+          get: function (k) {
+            var x = estado.cache[k];
+            if (!x) { return null; }
+            if (x.expira <= agoraMs()) { delete estado.cache[k]; return null; }
+            return x.valor;
+          },
+          put: function (k, v, segundos) { estado.cache[k] = { valor: String(v), expira: agoraMs() + (segundos || 600) * 1000 }; },
+          remove: function (k) { delete estado.cache[k]; }
+        };
+      }
+    };
+    var PropertiesService = {
+      getScriptProperties: function () {
+        return {
+          getProperty: function (k) { return Object.prototype.hasOwnProperty.call(estado.props, k) ? estado.props[k] : null; },
+          setProperty: function (k, v) { estado.props[k] = String(v); }
+        };
+      }
+    };
+    var LockService = { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
+    var HtmlService = {
+      XFrameOptionsMode: { DEFAULT: 'DEFAULT', ALLOWALL: 'ALLOWALL' },
+      createHtmlOutputFromFile: function (nome) {
+        var saida = { arquivo: nome };
+        ['setTitle', 'addMetaTag', 'setXFrameOptionsMode'].forEach(function (m) {
+          saida[m] = function (a, b) { saida[m + 'Arg'] = b === undefined ? a : [a, b]; return saida; };
+        });
+        return saida;
+      }
+    };
+    var ScriptApp = { getService: function () { return { getUrl: function () { return 'https://script.google.com/macros/s/DEMO/exec'; } }; } };
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/util.js"></script>
-<script src="assets/js/regras.js"></script>
-<script src="assets/js/recorrencia.js"></script>
-<script src="assets/js/dados-demo.js"></script>
-<script src="assets/js/api-demo.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/sessao.js"></script>
-<script src="assets/js/tempo-real.js"></script>
-<script src="assets/js/paginas/detalhe.js"></script>
-<script src="assets/js/paginas/inicio.js"></script>
-<script src="assets/js/paginas/quadro.js"></script>
-<script src="assets/js/paginas/atividades.js"></script>
-<script src="assets/js/paginas/avisos.js"></script>
-<script src="assets/js/paginas/relatorios.js"></script>
-<script src="assets/js/paginas/plano.js"></script>
-<script src="assets/js/paginas/equipe.js"></script>
-<script src="assets/js/paginas/conta.js"></script>
-<script src="assets/js/app.js"></script>
+    return {
+      estado: estado,
+      ui: ui,
+      globais: {
+        SpreadsheetApp: SpreadsheetApp, DriveApp: DriveApp, Utilities: Utilities, CacheService: CacheService,
+        PropertiesService: PropertiesService, LockService: LockService, HtmlService: HtmlService,
+        ScriptApp: ScriptApp, Logger: { log: function () {} }
+      }
+    };
+  }
+
+  return { criarAmbiente: criarAmbiente, sha256: sha256, utf8: utf8, base64Encode: base64Encode, base64Decode: base64Decode };
+})();
+
+if (typeof module !== 'undefined') { module.exports = SimuladorAQS; }
+
+function criarServidorAQS(G) {
+  var SpreadsheetApp = G.SpreadsheetApp;
+  var DriveApp = G.DriveApp;
+  var Utilities = G.Utilities;
+  var CacheService = G.CacheService;
+  var PropertiesService = G.PropertiesService;
+  var LockService = G.LockService;
+  var HtmlService = G.HtmlService;
+  var ScriptApp = G.ScriptApp;
+  var Logger = G.Logger;
+/* =========================================================================
+   HABE · AQS e NSP — Ferramenta de Gestão de Atividades
+   Servidor (Google Apps Script), ligado a uma Planilha Google da AQS.
+
+   Onde ficam as coisas:
+     • dados ............ nas abas desta planilha (Usuarios, Atividades,
+                          Tarefas, Comentarios, Evidencias, Avisos, Ciencias,
+                          Feriados, Registro) — legíveis e corrigíveis à mão;
+     • arquivos ......... numa pasta PRIVADA do Drive desta conta;
+     • tela ............. Index.html, publicada como "App da Web".
+
+   Segurança: o app é publicado como "Executar como: eu" e "Quem pode
+   acessar: qualquer pessoa", mas NENHUM dado sai sem login próprio
+   (e-mail + senha). Toda função pública abaixo confere a sessão e o papel
+   (chefia ou adjunto) antes de ler ou gravar. Senhas ficam só como hash com
+   sal; arquivos só são entregues a quem está logado, nunca por link público.
+
+   Funções terminadas em "_" são internas: o Apps Script não as deixa ser
+   chamadas pela página (google.script.run).
+   Passo a passo de instalação: COMO-INSTALAR.md.
+   ========================================================================= */
+
+var FUSO = 'America/Belem';
+var NOME_SISTEMA = 'HABE · AQS e NSP';
+
+var MINUTOS_SESSAO = 30;          /* sem uso por 30 min, a sessão expira */
+var TENTATIVAS_LOGIN = 5;         /* erros seguidos antes do bloqueio… */
+var MINUTOS_BLOQUEIO = 15;        /* …que dura 15 min */
+var VOLTAS_HASH = 500;            /* repetições do SHA-256 na senha */
+var LIMITE_ARQUIVO_MB = 10;
+var DIAS_PARA_TRAS = 45;          /* quanto as tarefas recorrentes recuperam */
+var DIAS_PARA_FRENTE = 31;        /* e quanto antecipam */
+
+var ABAS = {
+  Usuarios: ['id', 'nome', 'email', 'papel', 'ativo', 'senha_hash', 'senha_sal', 'trocar_senha',
+             'criado_em', 'ultimo_acesso'],
+  Atividades: ['id', 'ordem', 'titulo', 'descricao', 'tipo', 'dia', 'prazo', 'responsaveis', 'ativa',
+               'inicio', 'criado_em'],
+  Tarefas: ['id', 'atividade_id', 'referencia', 'titulo', 'prazo', 'situacao', 'observacao',
+            'concluida_em', 'concluida_por', 'criado_em', 'criado_por'],
+  Comentarios: ['id', 'tarefa_id', 'autor_id', 'autor_nome', 'autor_papel', 'texto', 'criado_em'],
+  Evidencias: ['id', 'tarefa_id', 'nome', 'tipo_mime', 'tamanho', 'arquivo_id', 'enviado_por', 'enviado_em'],
+  Avisos: ['id', 'titulo', 'mensagem', 'urgente', 'prazo', 'criado_por', 'criado_em', 'ativo'],
+  Ciencias: ['aviso_id', 'usuario_id', 'em'],
+  Feriados: ['data', 'descricao'],
+  Registro: ['quando', 'usuario', 'acao', 'detalhe']
+};
+
+var TIPOS = ['diaria', 'semanal', 'mensal', 'pontual', 'demanda'];
+var SITUACOES = ['pendente', 'andamento', 'concluida'];
+
+/* Só estes tipos de arquivo são aceitos como evidência. O tipo é decidido
+   pela extensão — nunca pelo que o navegador informa. */
+var TIPOS_ARQUIVO = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt: 'application/vnd.oasis.opendocument.text',
+  ods: 'application/vnd.oasis.opendocument.spreadsheet',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+  txt: 'text/plain', csv: 'text/csv'
+};
+
+/* =========================================================================
+   PÁGINA E MENU DA PLANILHA
+   ========================================================================= */
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(NOME_SISTEMA + ' — Gestão de Atividades')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    /* DEFAULT impede que outro site embuta o app (contra "clique falso"). */
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('AQS-NSP')
+    .addItem('Instalar / conferir as abas', 'instalar')
+    .addItem('Definir senha provisória (usuário da linha selecionada)', 'senhaProvisoriaDaLinha')
+    .addSeparator()
+    .addItem('Como abrir o app', 'mostrarEnderecoDoApp')
+    .addToUi();
+}
+
+/* Primeira instalação (e conferência depois): cria as abas que faltarem,
+   a pasta privada dos arquivos, os feriados e — se a planilha estiver vazia
+   — as 16 atividades atuais e a equipe, pedindo os dados da chefia. */
+function instalar() {
+  var ui = SpreadsheetApp.getUi();
+  prepararAbas_();
+  pastaEvidencias_();
+  carregarFeriados_();
+
+  if (tabela_('Usuarios').todos().length) {
+    ui.alert('Tudo certo', 'As abas foram conferidas. Nenhum dado foi apagado.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var nome = ui.prompt('Instalação — chefia (1 de 2)',
+    'Posto e nome de guerra da chefia (ex.: Maj Fulano):', ui.ButtonSet.OK_CANCEL);
+  if (nome.getSelectedButton() !== ui.Button.OK || !nome.getResponseText().trim()) { return; }
+  var email = ui.prompt('Instalação — chefia (2 de 2)',
+    'E-mail da chefia (será o login dela):', ui.ButtonSet.OK_CANCEL);
+  if (email.getSelectedButton() !== ui.Button.OK) { return; }
+
+  var r = carregarDadosIniciais_(nome.getResponseText(), email.getResponseText());
+  ui.alert('Instalação concluída',
+    'Login da chefia: ' + r.email + '\nSenha provisória: ' + r.senha + '\n\n' +
+    'Anote e entregue pessoalmente; a troca será pedida no primeiro acesso.\n' +
+    'Agora publique o app: Implantar → Nova implantação → App da Web ' +
+    '(Executar como: eu; Quem pode acessar: qualquer pessoa).', ui.ButtonSet.OK);
+}
+
+/* Recuperação de acesso pelo dono da planilha: selecione qualquer célula na
+   linha do usuário (aba Usuarios) e use o menu. Funciona mesmo que todas as
+   chefias tenham esquecido a senha — é a chave reserva da AQS. */
+function senhaProvisoriaDaLinha() {
+  var ui = SpreadsheetApp.getUi();
+  var aba = SpreadsheetApp.getActiveSheet();
+  if (aba.getName() !== 'Usuarios' || aba.getActiveCell().getRow() < 2) {
+    ui.alert('Selecione, na aba Usuarios, uma célula da linha do usuário.');
+    return;
+  }
+  var linha = aba.getActiveCell().getRow();
+  var u = tabela_('Usuarios').todos().filter(function (x) { return x._linha === linha; })[0];
+  if (!u) { ui.alert('Linha vazia.'); return; }
+  if (!u.email) { ui.alert('Preencha antes o e-mail desse usuário (coluna email).'); return; }
+  var senha = definirSenhaProvisoria_(u, null);
+  ui.alert('Senha provisória',
+    u.nome + ' (' + u.email + ')\nSenha provisória: ' + senha + '\n\n' +
+    'O usuário foi reativado e deverá trocar a senha no primeiro acesso.', ui.ButtonSet.OK);
+}
+
+function mostrarEnderecoDoApp() {
+  var url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { url = ''; }
+  SpreadsheetApp.getUi().alert('Endereço do app',
+    url ? url + '\n\nEnvie este link à equipe (funciona no computador e no celular).'
+        : 'O app ainda não foi publicado. No editor do Apps Script: Implantar → Nova implantação → ' +
+          'App da Web (Executar como: eu; Quem pode acessar: qualquer pessoa).',
+    SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/* =========================================================================
+   SESSÃO
+   ========================================================================= */
+
+function entrar(email, senha) {
+  email = normalizarEmail_(email);
+  senha = String(senha || '');
+  if (!email || !senha) { throw erro_('Informe o e-mail e a senha.'); }
+
+  var cache = CacheService.getScriptCache();
+  var chaveTentativas = 'tentativas_' + email;
+  var tentativas = Number(cache.get(chaveTentativas) || 0);
+  if (tentativas >= TENTATIVAS_LOGIN) {
+    throw erro_('Muitas tentativas erradas. Aguarde ' + MINUTOS_BLOQUEIO + ' minutos e tente de novo.');
+  }
+
+  var u = tabela_('Usuarios').todos().filter(function (x) { return x.email === email; })[0];
+  var ok = u && u.senha_hash && sim_(u.ativo) && hashSenha_(senha, u.senha_sal) === u.senha_hash;
+  if (!ok) {
+    cache.put(chaveTentativas, String(tentativas + 1), MINUTOS_BLOQUEIO * 60);
+    registrar_(email, 'login recusado', '');
+    throw erro_('E-mail ou senha incorretos.');
+  }
+  cache.remove(chaveTentativas);
+
+  var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  cache.put('sessao_' + token, u.id, MINUTOS_SESSAO * 60);
+  comTrava_(function () {
+    tabela_('Usuarios').atualizar(u.id, { ultimo_acesso: agora_() });
+  });
+  registrar_(u.nome, 'entrou', '');
+  return { token: token, trocarSenha: sim_(u.trocar_senha), usuario: publicoUsuario_(u, u) };
+}
+
+function sair(token) {
+  if (token) { CacheService.getScriptCache().remove('sessao_' + String(token)); }
+  return true;
+}
+
+function trocarSenha(token, nova) {
+  var eu = sessao_(token, { permitirTrocaPendente: true });
+  nova = String(nova || '');
+  var problema = problemaSenha_(nova);
+  if (problema) { throw erro_(problema); }
+  comTrava_(function () {
+    var sal = Utilities.getUuid();
+    tabela_('Usuarios').atualizar(eu.id, { senha_sal: sal, senha_hash: hashSenha_(nova, sal), trocar_senha: 'nao' });
+  });
+  registrar_(eu.nome, 'trocou a senha', '');
+  return true;
+}
+
+/* =========================================================================
+   LEITURA — tudo o que a tela precisa, numa chamada só
+   ========================================================================= */
+
+function carregar(token) {
+  var eu = sessao_(token);
+  gerarTarefasSeNecessario_();
+
+  var hoje = hoje_();
+  var chefia = eu.papel === 'chefia';
+  var usuarios = tabela_('Usuarios').todos();
+  var atividades = tabela_('Atividades').todos();
+  var idsUsuarios = {};
+  usuarios.forEach(function (u) { idsUsuarios[u.id] = true; });
+
+  /* Tarefas do mês anterior em diante, mais as que seguem em aberto. */
+  var limite = primeiroDiaDoMesAnterior_(hoje);
+  var contagemComentarios = contarPor_(tabela_('Comentarios').todos(), 'tarefa_id');
+  var contagemEvidencias = contarPor_(tabela_('Evidencias').todos(), 'tarefa_id');
+  var tarefas = tabela_('Tarefas').todos().filter(function (t) {
+    return t.situacao !== 'concluida' || dataRef_(t) >= limite || String(t.concluida_em).slice(0, 10) >= limite;
+  }).map(function (t) {
+    return {
+      id: t.id, atividade_id: t.atividade_id, referencia: t.referencia, titulo: t.titulo,
+      prazo: t.prazo, situacao: t.situacao, observacao: t.observacao,
+      concluida_em: t.concluida_em, concluida_por: t.concluida_por, criado_em: t.criado_em,
+      data_ref: dataRef_(t),
+      comentarios: contagemComentarios[t.id] || 0,
+      evidencias: contagemEvidencias[t.id] || 0
+    };
+  });
+
+  var ciencias = tabela_('Ciencias').todos();
+  var avisos = tabela_('Avisos').todos().filter(function (a) { return sim_(a.ativo); })
+    .map(function (a) {
+      var deste = ciencias.filter(function (c) { return c.aviso_id === a.id; });
+      return {
+        id: a.id, titulo: a.titulo, mensagem: a.mensagem, urgente: sim_(a.urgente), prazo: a.prazo,
+        criado_por: a.criado_por, criado_em: a.criado_em,
+        ciente_em: (deste.filter(function (c) { return c.usuario_id === eu.id; })[0] || {}).em || '',
+        /* Quem já deu ciente: só a chefia acompanha. */
+        ciencias: chefia ? deste.map(function (c) { return { usuario_id: c.usuario_id, em: c.em }; }) : []
+      };
+    }).sort(function (a, b) {
+      return (b.urgente - a.urgente) || (a.criado_em < b.criado_em ? 1 : -1);
+    });
+
+  return {
+    hoje: hoje,
+    versao: versaoAtual_(),
+    usuario: publicoUsuario_(eu, eu),
+    usuarios: usuarios.map(function (u) { return publicoUsuario_(u, eu); }),
+    atividades: atividades.map(function (a) {
+      return {
+        id: a.id, ordem: Number(a.ordem) || 0, titulo: a.titulo, descricao: a.descricao, tipo: a.tipo,
+        dia: a.dia === '' ? '' : Number(a.dia), prazo: a.prazo, ativa: sim_(a.ativa), inicio: a.inicio,
+        responsaveis: listaIds_(a.responsaveis).filter(function (id) { return idsUsuarios[id]; })
+      };
+    }).sort(function (a, b) { return a.ordem - b.ordem; }),
+    tarefas: tarefas,
+    avisos: avisos
+  };
+}
+
+/* Consulta leve, feita a cada 30 s pela tela: só o número da versão dos
+   dados. Quando muda, a tela recarrega. Não renova a sessão — assim a aba
+   esquecida aberta não fica logada para sempre. */
+function versao(token) {
+  sessao_(token, { renovar: false });
+  return versaoAtual_();
+}
+
+function detalheTarefa(token, tarefaId) {
+  sessao_(token);
+  var t = acharTarefa_(tarefaId);
+  return {
+    comentarios: tabela_('Comentarios').todos()
+      .filter(function (c) { return c.tarefa_id === t.id; })
+      .map(function (c) {
+        return { id: c.id, autor_id: c.autor_id, autor_nome: c.autor_nome, autor_papel: c.autor_papel,
+                 texto: c.texto, criado_em: c.criado_em };
+      }),
+    evidencias: tabela_('Evidencias').todos()
+      .filter(function (e) { return e.tarefa_id === t.id; })
+      .map(function (e) {
+        return { id: e.id, nome: e.nome, tipo_mime: e.tipo_mime, tamanho: Number(e.tamanho) || 0,
+                 enviado_por: e.enviado_por, enviado_em: e.enviado_em };
+      })
+  };
+}
+
+/* =========================================================================
+   TAREFAS, COMENTÁRIOS E EVIDÊNCIAS
+   ========================================================================= */
+
+function atualizarTarefa(token, tarefaId, campos) {
+  var eu = sessao_(token);
+  campos = campos || {};
+  return comTrava_(function () {
+    var t = acharTarefa_(tarefaId);
+    exigirResponsavel_(eu, t.atividade_id);
+    var mudar = {};
+    if (campos.situacao !== undefined) {
+      if (SITUACOES.indexOf(campos.situacao) < 0) { throw erro_('Situação inválida.'); }
+      mudar.situacao = campos.situacao;
+      if (campos.situacao === 'concluida' && t.situacao !== 'concluida') {
+        mudar.concluida_em = agora_();
+        mudar.concluida_por = eu.id;
+      } else if (campos.situacao !== 'concluida') {
+        mudar.concluida_em = '';
+        mudar.concluida_por = '';
+      }
+    }
+    if (campos.observacao !== undefined) { mudar.observacao = limitar_(campos.observacao, 5000); }
+    tabela_('Tarefas').atualizar(t.id, mudar);
+    registrar_(eu.nome, 'atualizou tarefa', tituloTarefa_(t) + (mudar.situacao ? ' → ' + mudar.situacao : ''));
+    mudouAlgo_();
+    return true;
+  });
+}
+
+/* Atividades "sob demanda": cada execução vira uma tarefa já concluída
+   (ou a fazer, com prazo), com um título próprio — ex.: "Incidente 041". */
+function registrarExecucao(token, atividadeId, dados) {
+  var eu = sessao_(token);
+  dados = dados || {};
+  return comTrava_(function () {
+    var a = acharAtividade_(atividadeId);
+    if (a.tipo !== 'demanda') { throw erro_('Só atividades sob demanda recebem execuções avulsas.'); }
+    exigirResponsavel_(eu, a.id);
+    var titulo = limitar_(dados.titulo, 200);
+    if (!titulo) { throw erro_('Descreva a execução (ex.: "Incidente 041 — queda").'); }
+    var data = dataValida_(dados.data) ? dados.data : hoje_();
+    var concluida = dados.situacao !== 'pendente';
+    var t = {
+      id: novoId_(), atividade_id: a.id, referencia: '', titulo: titulo, prazo: data,
+      situacao: concluida ? 'concluida' : 'pendente', observacao: limitar_(dados.observacao, 5000),
+      concluida_em: concluida ? agora_() : '', concluida_por: concluida ? eu.id : '',
+      criado_em: agora_(), criado_por: eu.id
+    };
+    tabela_('Tarefas').inserir(t);
+    registrar_(eu.nome, 'registrou execução', a.titulo + ' — ' + titulo);
+    mudouAlgo_();
+    return t.id;
+  });
+}
+
+function comentar(token, tarefaId, texto) {
+  var eu = sessao_(token);
+  texto = limitar_(texto, 2000);
+  if (!texto) { throw erro_('Escreva o comentário.'); }
+  return comTrava_(function () {
+    var t = acharTarefa_(tarefaId);
+    tabela_('Comentarios').inserir({
+      id: novoId_(), tarefa_id: t.id, autor_id: eu.id, autor_nome: eu.nome, autor_papel: eu.papel,
+      texto: texto, criado_em: agora_()
+    });
+    registrar_(eu.nome, 'comentou', tituloTarefa_(t));
+    mudouAlgo_();
+    return true;
+  });
+}
+
+function excluirComentario(token, comentarioId) {
+  var eu = sessao_(token);
+  return comTrava_(function () {
+    var c = tabela_('Comentarios').buscar(comentarioId);
+    if (!c) { throw erro_('Comentário não encontrado.'); }
+    if (c.autor_id !== eu.id && eu.papel !== 'chefia') { throw erro_('Só o autor ou a chefia apagam este comentário.'); }
+    tabela_('Comentarios').excluir(c.id);
+    registrar_(eu.nome, 'apagou comentário', limitar_(c.texto, 80));
+    mudouAlgo_();
+    return true;
+  });
+}
+
+function enviarEvidencia(token, tarefaId, arquivo) {
+  var eu = sessao_(token);
+  arquivo = arquivo || {};
+  var nome = nomeSeguro_(arquivo.nome);
+  var extensao = (nome.split('.').pop() || '').toLowerCase();
+  var tipo = TIPOS_ARQUIVO[extensao];
+  if (!tipo) {
+    throw erro_('Tipo de arquivo não aceito. Envie PDF, Word, Excel, PowerPoint, OpenDocument, JPG, PNG, TXT ou CSV.');
+  }
+  var bytes;
+  try { bytes = Utilities.base64Decode(String(arquivo.base64 || '')); } catch (e) { throw erro_('Arquivo corrompido.'); }
+  if (!bytes.length) { throw erro_('O arquivo está vazio.'); }
+  if (bytes.length > LIMITE_ARQUIVO_MB * 1024 * 1024) {
+    throw erro_('O arquivo passa de ' + LIMITE_ARQUIVO_MB + ' MB.');
+  }
+  return comTrava_(function () {
+    var t = acharTarefa_(tarefaId);
+    exigirResponsavel_(eu, t.atividade_id);
+    var salvo = pastaEvidencias_().createFile(Utilities.newBlob(bytes, tipo, nome));
+    var ev = {
+      id: novoId_(), tarefa_id: t.id, nome: nome, tipo_mime: tipo, tamanho: String(bytes.length),
+      arquivo_id: salvo.getId(), enviado_por: eu.id, enviado_em: agora_()
+    };
+    tabela_('Evidencias').inserir(ev);
+    registrar_(eu.nome, 'anexou evidência', tituloTarefa_(t) + ' — ' + nome);
+    mudouAlgo_();
+    return { id: ev.id, nome: nome, tipo_mime: tipo, tamanho: bytes.length, enviado_por: eu.id, enviado_em: ev.enviado_em };
+  });
+}
+
+/* O arquivo só sai pelo app, para quem está logado — a pasta do Drive não
+   é compartilhada com ninguém. */
+function baixarEvidencia(token, evidenciaId) {
+  var eu = sessao_(token);
+  var ev = tabela_('Evidencias').buscar(evidenciaId);
+  if (!ev) { throw erro_('Arquivo não encontrado.'); }
+  var blob = DriveApp.getFileById(ev.arquivo_id).getBlob();
+  registrar_(eu.nome, 'abriu evidência', ev.nome);
+  return { nome: ev.nome, tipo_mime: ev.tipo_mime, base64: Utilities.base64Encode(blob.getBytes()) };
+}
+
+function excluirEvidencia(token, evidenciaId) {
+  var eu = sessao_(token);
+  return comTrava_(function () {
+    var ev = tabela_('Evidencias').buscar(evidenciaId);
+    if (!ev) { throw erro_('Arquivo não encontrado.'); }
+    if (ev.enviado_por !== eu.id && eu.papel !== 'chefia') { throw erro_('Só quem enviou ou a chefia excluem este arquivo.'); }
+    try { DriveApp.getFileById(ev.arquivo_id).setTrashed(true); } catch (e) { /* já não existia */ }
+    tabela_('Evidencias').excluir(ev.id);
+    registrar_(eu.nome, 'excluiu evidência', ev.nome);
+    mudouAlgo_();
+    return true;
+  });
+}
+
+/* =========================================================================
+   AVISOS
+   ========================================================================= */
+
+function darCiencia(token, avisoId) {
+  var eu = sessao_(token);
+  return comTrava_(function () {
+    var a = tabela_('Avisos').buscar(avisoId);
+    if (!a || !sim_(a.ativo)) { throw erro_('Aviso não encontrado.'); }
+    var ja = tabela_('Ciencias').todos().some(function (c) { return c.aviso_id === a.id && c.usuario_id === eu.id; });
+    if (!ja) {
+      tabela_('Ciencias').inserir({ aviso_id: a.id, usuario_id: eu.id, em: agora_() });
+      registrar_(eu.nome, 'deu ciente', a.titulo);
+      mudouAlgo_();
+    }
+    return true;
+  });
+}
+
+function salvarAviso(token, dados) {
+  var eu = exigirChefia_(sessao_(token));
+  dados = dados || {};
+  var titulo = limitar_(dados.titulo, 150);
+  if (!titulo) { throw erro_('Dê um título ao aviso.'); }
+  if (dados.prazo && !dataValida_(dados.prazo)) { throw erro_('Prazo inválido.'); }
+  return comTrava_(function () {
+    var campos = {
+      titulo: titulo, mensagem: limitar_(dados.mensagem, 3000),
+      urgente: dados.urgente ? 'sim' : 'nao', prazo: dados.prazo || ''
+    };
+    if (dados.id) {
+      if (!tabela_('Avisos').buscar(dados.id)) { throw erro_('Aviso não encontrado.'); }
+      tabela_('Avisos').atualizar(dados.id, campos);
+    } else {
+      campos.id = novoId_();
+      campos.criado_por = eu.id;
+      campos.criado_em = agora_();
+      campos.ativo = 'sim';
+      tabela_('Avisos').inserir(campos);
+    }
+    registrar_(eu.nome, dados.id ? 'editou aviso' : 'publicou aviso', titulo);
+    mudouAlgo_();
+    return true;
+  });
+}
+
+/* Encerrar um aviso o tira da tela de todos; a linha fica na planilha. */
+function encerrarAviso(token, avisoId) {
+  var eu = exigirChefia_(sessao_(token));
+  return comTrava_(function () {
+    var a = tabela_('Avisos').buscar(avisoId);
+    if (!a) { throw erro_('Aviso não encontrado.'); }
+    tabela_('Avisos').atualizar(a.id, { ativo: 'nao' });
+    registrar_(eu.nome, 'encerrou aviso', a.titulo);
+    mudouAlgo_();
+    return true;
+  });
+}
+
+/* =========================================================================
+   GERENCIAR — ATIVIDADES (só chefia)
+   ========================================================================= */
+
+function salvarAtividade(token, dados) {
+  var eu = exigirChefia_(sessao_(token));
+  dados = dados || {};
+  var titulo = limitar_(dados.titulo, 200);
+  if (titulo.length < 3) { throw erro_('Dê um título à atividade (mínimo 3 letras).'); }
+  if (TIPOS.indexOf(dados.tipo) < 0) { throw erro_('Escolha o tipo da atividade.'); }
+  var dia = '';
+  if (dados.tipo === 'semanal') {
+    dia = Number(dados.dia);
+    if (!(dia >= 1 && dia <= 5)) { throw erro_('Escolha o dia da semana (segunda a sexta).'); }
+  } else if (dados.tipo === 'mensal') {
+    dia = Number(dados.dia);
+    if (!(dia >= 1 && dia <= 31)) { throw erro_('Escolha o dia do mês (1 a 31).'); }
+  }
+  var prazo = dados.tipo === 'pontual' ? String(dados.prazo || '') : '';
+  if (prazo && !dataValida_(prazo)) { throw erro_('Prazo inválido.'); }
+
+  return comTrava_(function () {
+    var usuarios = tabela_('Usuarios').todos();
+    var responsaveis = (dados.responsaveis || []).filter(function (id) {
+      return usuarios.some(function (u) { return u.id === id; });
+    });
+    if (!responsaveis.length) { throw erro_('Escolha ao menos um responsável.'); }
+
+    var campos = {
+      titulo: titulo, descricao: limitar_(dados.descricao, 3000), tipo: dados.tipo,
+      dia: String(dia), prazo: prazo, responsaveis: responsaveis.join(','),
+      ativa: dados.ativa === false ? 'nao' : 'sim'
+    };
+    var tab = tabela_('Atividades');
+    var id = dados.id;
+    var anterior = id ? tab.buscar(id) : null;
+    if (id && !anterior) { throw erro_('Atividade não encontrada.'); }
+
+    if (anterior) {
+      tab.atualizar(id, campos);
+      var mudouRegra = anterior.tipo !== campos.tipo || String(anterior.dia) !== campos.dia || campos.ativa === 'nao';
+      if (mudouRegra) { removerTarefasFuturasVazias_(id); }
+    } else {
+      id = novoId_();
+      campos.id = id;
+      campos.ordem = String(tab.todos().reduce(function (m, a) { return Math.max(m, Number(a.ordem) || 0); }, 0) + 1);
+      campos.inicio = hoje_();
+      campos.criado_em = agora_();
+      tab.inserir(campos);
+    }
+    if (campos.tipo === 'pontual') { sincronizarPontual_(id, prazo); }
+    if (campos.ativa === 'sim') { gerarTarefas_([tab.buscar(id)]); }
+    registrar_(eu.nome, anterior ? 'editou atividade' : 'criou atividade', titulo);
+    mudouAlgo_();
+    return id;
+  });
+}
+
+/* =========================================================================
+   GERENCIAR — USUÁRIOS (só chefia; inclui outras chefias)
+   ========================================================================= */
+
+function salvarUsuario(token, dados) {
+  var eu = exigirChefia_(sessao_(token));
+  dados = dados || {};
+  var nome = limitar_(dados.nome, 80);
+  if (!nome) { throw erro_('Informe o posto e o nome de guerra.'); }
+  var email = normalizarEmail_(dados.email);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { throw erro_('E-mail inválido.'); }
+  var papel = dados.papel === 'chefia' ? 'chefia' : 'adjunto';
+  var ativo = dados.ativo === false ? 'nao' : 'sim';
+
+  return comTrava_(function () {
+    var tab = tabela_('Usuarios');
+    var todos = tab.todos();
+    if (email && todos.some(function (u) { return u.email === email && u.id !== dados.id; })) {
+      throw erro_('Já existe um usuário com este e-mail.');
+    }
+    var campos = { nome: nome, email: email, papel: papel, ativo: ativo };
+    var resposta = {};
+    if (dados.id) {
+      var anterior = tab.buscar(dados.id);
+      if (!anterior) { throw erro_('Usuário não encontrado.'); }
+      if (anterior.id === eu.id && (papel !== 'chefia' || ativo !== 'sim' || anterior.email !== email)) {
+        throw erro_('Você não pode mudar o seu próprio papel, e-mail ou situação. Peça a outra chefia.');
+      }
+      /* E-mail novo = login novo: a senha antiga deixa de valer e uma
+         provisória é gerada logo abaixo. */
+      if (anterior.email !== email) { campos.senha_hash = ''; campos.senha_sal = ''; }
+      exigirChefiaRestante_(todos, anterior.id, Object.assign({}, anterior, campos));
+      tab.atualizar(anterior.id, campos);
+      resposta.id = anterior.id;
+    } else {
+      campos.id = novoId_();
+      campos.criado_em = agora_();
+      campos.trocar_senha = 'sim';
+      tab.inserir(campos);
+      resposta.id = campos.id;
+    }
+    /* Novo usuário com e-mail já recebe uma senha provisória. */
+    var u = tab.buscar(resposta.id);
+    if (u.email && !u.senha_hash && sim_(u.ativo)) { resposta.senha = definirSenhaProvisoria_(u, eu); }
+    registrar_(eu.nome, dados.id ? 'editou usuário' : 'incluiu usuário', nome + ' (' + papel + ')');
+    mudouAlgo_();
+    return resposta;
+  });
+}
+
+function gerarSenhaProvisoria(token, usuarioId) {
+  var eu = exigirChefia_(sessao_(token));
+  return comTrava_(function () {
+    var u = tabela_('Usuarios').buscar(usuarioId);
+    if (!u) { throw erro_('Usuário não encontrado.'); }
+    if (!u.email) { throw erro_('Cadastre o e-mail do usuário antes de gerar a senha.'); }
+    var senha = definirSenhaProvisoria_(u, eu);
+    mudouAlgo_();
+    return senha;
+  });
+}
+
+function excluirUsuario(token, usuarioId) {
+  var eu = exigirChefia_(sessao_(token));
+  return comTrava_(function () {
+    var tab = tabela_('Usuarios');
+    var u = tab.buscar(usuarioId);
+    if (!u) { throw erro_('Usuário não encontrado.'); }
+    if (u.id === eu.id) { throw erro_('Você não pode excluir a si mesmo. Peça a outra chefia.'); }
+    exigirChefiaRestante_(tab.todos(), u.id, null);
+    tab.excluir(u.id);
+    /* Tira o excluído das listas de responsáveis. Comentários guardam o nome. */
+    var ats = tabela_('Atividades');
+    ats.todos().forEach(function (a) {
+      var ids = listaIds_(a.responsaveis);
+      if (ids.indexOf(u.id) >= 0) {
+        ats.atualizar(a.id, { responsaveis: ids.filter(function (x) { return x !== u.id; }).join(',') });
+      }
+    });
+    registrar_(eu.nome, 'excluiu usuário', u.nome);
+    mudouAlgo_();
+    return true;
+  });
+}
+
+/* =========================================================================
+   INTERNO — sessão, permissões, senhas
+   ========================================================================= */
+
+function sessao_(token, opcoes) {
+  opcoes = opcoes || {};
+  var chave = 'sessao_' + String(token || '').replace(/[^a-f0-9]/gi, '');
+  var cache = CacheService.getScriptCache();
+  var id = token ? cache.get(chave) : null;
+  if (!id) { throw erro_('SESSAO: Sua sessão terminou. Entre novamente.'); }
+  var u = tabela_('Usuarios').buscar(id);
+  if (!u || !sim_(u.ativo) || !u.senha_hash) {
+    cache.remove(chave);
+    throw erro_('SESSAO: Seu acesso foi desativado. Procure a chefia.');
+  }
+  if (sim_(u.trocar_senha) && !opcoes.permitirTrocaPendente) {
+    throw erro_('TROCAR_SENHA: Crie a sua senha pessoal antes de continuar.');
+  }
+  if (opcoes.renovar !== false) { cache.put(chave, id, MINUTOS_SESSAO * 60); }
+  return u;
+}
+
+function exigirChefia_(u) {
+  if (u.papel !== 'chefia') { throw erro_('Somente a chefia pode fazer isso.'); }
+  return u;
+}
+
+function exigirResponsavel_(u, atividadeId) {
+  if (u.papel === 'chefia') { return; }
+  var a = acharAtividade_(atividadeId);
+  if (listaIds_(a.responsaveis).indexOf(u.id) < 0) {
+    throw erro_('Somente os responsáveis por esta atividade (ou a chefia) podem alterá-la.');
+  }
+}
+
+/* Nunca deixar a ferramenta sem chefia que consiga entrar. "novo" é como o
+   usuário alterado vai ficar (null = excluído). */
+function exigirChefiaRestante_(usuarios, alteradoId, novo) {
+  var ok = usuarios.some(function (u) {
+    var x = u.id === alteradoId ? novo : u;
+    return !!(x && x.papel === 'chefia' && sim_(x.ativo) && x.email && x.senha_hash);
+  });
+  if (!ok) {
+    throw erro_('É preciso manter ao menos uma chefia ativa com acesso. Cadastre e dê acesso à nova chefia antes.');
+  }
+}
+
+function definirSenhaProvisoria_(u, autor) {
+  var senha = gerarSenha_();
+  var sal = Utilities.getUuid();
+  tabela_('Usuarios').atualizar(u.id, {
+    senha_sal: sal, senha_hash: hashSenha_(senha, sal), trocar_senha: 'sim', ativo: 'sim'
+  });
+  registrar_(autor ? autor.nome : 'dono da planilha', 'gerou senha provisória', u.nome);
+  return senha;
+}
+
+/* SHA-256 repetido, com sal. Utilities.computeDigest devolve bytes com
+   sinal (-128…127); viram texto hexadecimal. */
+function hashSenha_(senha, sal) {
+  var h = sal + ':' + senha;
+  for (var i = 0; i < VOLTAS_HASH; i++) {
+    h = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + ':' + sal, Utilities.Charset.UTF_8));
+  }
+  return h;
+}
+
+function hex_(bytes) {
+  return bytes.map(function (b) { return ((b & 0xff) + 0x100).toString(16).slice(1); }).join('');
+}
+
+/* 10 caracteres sem os que se confundem (0/O, 1/l/I), sorteados a partir de
+   UUIDs aleatórios; garante letra maiúscula, minúscula e número. */
+function gerarSenha_() {
+  var maiusculas = 'ABCDEFGHJKMNPQRSTUVWXYZ', minusculas = 'abcdefghjkmnpqrstuvwxyz', numeros = '23456789';
+  var todos = maiusculas + minusculas + numeros;
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
+  var s = '';
+  for (var i = 0; i < 10; i++) {
+    var b = bytes[i] & 0xff;
+    var fonte = i === 0 ? maiusculas : (i === 1 ? minusculas : (i === 2 ? numeros : todos));
+    s += fonte.charAt(b % fonte.length);
+  }
+  return s;
+}
+
+function problemaSenha_(s) {
+  if (s.length < 8) { return 'A senha precisa ter ao menos 8 caracteres.'; }
+  if (!/[A-Za-zÀ-ÿ]/.test(s) || !/[0-9]/.test(s)) { return 'Use letras e números na senha.'; }
+  return '';
+}
+
+function publicoUsuario_(u, quemVe) {
+  var x = { id: u.id, nome: u.nome, papel: u.papel, ativo: sim_(u.ativo), tem_acesso: !!(u.email && u.senha_hash) };
+  if (quemVe && (quemVe.papel === 'chefia' || quemVe.id === u.id)) {
+    x.email = u.email;
+    x.ultimo_acesso = u.ultimo_acesso;
+    x.aguardando_troca = sim_(u.trocar_senha);
+  }
+  return x;
+}
+
+/* =========================================================================
+   INTERNO — tarefas recorrentes
+   Diária: cada dia útil. Semanal: no dia da semana escolhido. Mensal: no
+   dia escolhido (31 = último dia do mês). Prazo em fim de semana ou
+   feriado é antecipado para o dia útil anterior.
+   ========================================================================= */
+
+function gerarTarefasSeNecessario_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('geracao') === hoje_()) { return; }
+  comTrava_(function () {
+    if (props.getProperty('geracao') === hoje_()) { return; }
+    gerarTarefas_(tabela_('Atividades').todos());
+    props.setProperty('geracao', hoje_());
+  });
+}
+
+function gerarTarefas_(atividades) {
+  var hoje = hoje_();
+  var feriados = feriadosMapa_();
+  var tab = tabela_('Tarefas');
+  var existentes = {};
+  tab.todos().forEach(function (t) { existentes[t.atividade_id + '|' + t.referencia] = true; });
+  var novas = [];
+  atividades.forEach(function (a) {
+    if (!a || !sim_(a.ativa) || ['diaria', 'semanal', 'mensal'].indexOf(a.tipo) < 0) { return; }
+    var de = maiorData_(a.inicio || hoje, somarDias_(hoje, -DIAS_PARA_TRAS));
+    var ate = a.tipo === 'diaria' ? hoje : somarDias_(hoje, DIAS_PARA_FRENTE);
+    datasDaAtividade_(a.tipo, Number(a.dia), de, ate, feriados).forEach(function (d) {
+      if (existentes[a.id + '|' + d.referencia]) { return; }
+      existentes[a.id + '|' + d.referencia] = true;
+      novas.push({
+        id: novoId_(), atividade_id: a.id, referencia: d.referencia, titulo: '', prazo: d.prazo,
+        situacao: 'pendente', observacao: '', concluida_em: '', concluida_por: '', criado_em: agora_(), criado_por: ''
+      });
+    });
+  });
+  if (novas.length) { tab.inserirVarios(novas); mudouAlgo_(); }
+  return novas.length;
+}
+
+/* Lista de {referencia, prazo} da atividade cujo prazo cai em [de, ate]. */
+function datasDaAtividade_(tipo, dia, de, ate, feriados) {
+  var lista = [];
+  if (tipo === 'diaria') {
+    for (var d = de; d <= ate; d = somarDias_(d, 1)) {
+      if (diaUtil_(d, feriados)) { lista.push({ referencia: 'D' + d, prazo: d }); }
+    }
+  } else if (tipo === 'semanal') {
+    var segunda = somarDias_(de, 1 - diaDaSemana_(de) - 7);
+    for (var s = segunda; s <= somarDias_(ate, 7); s = somarDias_(s, 7)) {
+      var alvo = somarDias_(s, (dia || 5) - 1);
+      var prazo = antecipar_(alvo, feriados);
+      if (prazo >= de && prazo <= ate) { lista.push({ referencia: 'S' + semanaIso_(alvo), prazo: prazo }); }
+    }
+  } else if (tipo === 'mensal') {
+    var ano = Number(de.slice(0, 4)), mes = Number(de.slice(5, 7)) - 1;
+    if (mes < 1) { mes = 12; ano--; }
+    for (var i = 0; i < 40; i++) {
+      var chave = ano + '-' + dois_(mes);
+      if (chave + '-01' > somarDias_(ate, 31)) { break; }
+      var alvoMes = chave + '-' + dois_(Math.min(dia || 31, ultimoDia_(ano, mes)));
+      var prazoMes = antecipar_(alvoMes, feriados);
+      if (prazoMes >= de && prazoMes <= ate) { lista.push({ referencia: 'M' + chave, prazo: prazoMes }); }
+      mes++;
+      if (mes > 12) { mes = 1; ano++; }
+    }
+  }
+  return lista;
+}
+
+function sincronizarPontual_(atividadeId, prazo) {
+  var tab = tabela_('Tarefas');
+  var t = tab.todos().filter(function (x) { return x.atividade_id === atividadeId && x.referencia === 'P'; })[0];
+  if (!t) {
+    tab.inserir({ id: novoId_(), atividade_id: atividadeId, referencia: 'P', titulo: '', prazo: prazo,
+                  situacao: 'pendente', observacao: '', concluida_em: '', concluida_por: '',
+                  criado_em: agora_(), criado_por: '' });
+  } else if (t.situacao !== 'concluida' && t.prazo !== prazo) {
+    tab.atualizar(t.id, { prazo: prazo });
+  }
+}
+
+/* Mudou a regra ou arquivou: some só o que ainda não aconteceu e está
+   intocado (futuro, pendente, sem comentário nem arquivo). */
+function removerTarefasFuturasVazias_(atividadeId) {
+  var hoje = hoje_();
+  var com = {};
+  tabela_('Comentarios').todos().forEach(function (c) { com[c.tarefa_id] = true; });
+  tabela_('Evidencias').todos().forEach(function (e) { com[e.tarefa_id] = true; });
+  var tab = tabela_('Tarefas');
+  tab.todos().filter(function (t) {
+    return t.atividade_id === atividadeId && t.referencia && t.referencia !== 'P' &&
+      t.situacao === 'pendente' && t.prazo >= hoje && !com[t.id];
+  }).sort(function (a, b) { return b._linha - a._linha; })
+    .forEach(function (t) { tab.excluir(t.id); });
+}
+
+/* =========================================================================
+   INTERNO — datas (sempre texto AAAA-MM-DD, no fuso de Belém)
+   ========================================================================= */
+
+function hoje_() { return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd'); }
+function agora_() { return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd HH:mm:ss'); }
+function dois_(n) { return (n < 10 ? '0' : '') + n; }
+
+function paraUtc_(d) { return Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10))); }
+function deUtc_(ms) {
+  var x = new Date(ms);
+  return x.getUTCFullYear() + '-' + dois_(x.getUTCMonth() + 1) + '-' + dois_(x.getUTCDate());
+}
+function somarDias_(d, n) { return deUtc_(paraUtc_(d) + n * 86400000); }
+function diaDaSemana_(d) { var w = new Date(paraUtc_(d)).getUTCDay(); return w === 0 ? 7 : w; } /* 1=seg…7=dom */
+function ultimoDia_(ano, mes) { return new Date(Date.UTC(ano, mes, 0)).getUTCDate(); }
+function maiorData_(a, b) { return a > b ? a : b; }
+function dataValida_(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) { return false; }
+  return deUtc_(paraUtc_(d)) === d;
+}
+function semanaIso_(d) {
+  var quinta = somarDias_(d, 4 - diaDaSemana_(d));
+  var ano = Number(quinta.slice(0, 4));
+  var semana = Math.floor((paraUtc_(quinta) - Date.UTC(ano, 0, 1)) / (7 * 86400000)) + 1;
+  return ano + '-W' + dois_(semana);
+}
+function diaUtil_(d, feriados) { return diaDaSemana_(d) <= 5 && !feriados[d]; }
+function antecipar_(d, feriados) {
+  for (var i = 0; i < 30 && !diaUtil_(d, feriados); i++) { d = somarDias_(d, -1); }
+  return d;
+}
+function primeiroDiaDoMesAnterior_(hoje) {
+  var ano = Number(hoje.slice(0, 4)), mes = Number(hoje.slice(5, 7)) - 1;
+  if (mes < 1) { mes = 12; ano--; }
+  return ano + '-' + dois_(mes) + '-01';
+}
+function dataRef_(t) {
+  return t.prazo || String(t.concluida_em || t.criado_em || '').slice(0, 10);
+}
+function feriadosMapa_() {
+  var m = {};
+  tabela_('Feriados').todos().forEach(function (f) { if (dataValida_(f.data)) { m[f.data] = true; } });
+  return m;
+}
+
+/* =========================================================================
+   INTERNO — planilha
+   Tudo é gravado como TEXTO (formato "@"), para o Google Planilhas não
+   transformar "2026-10-15" em data nem "sim" em outra coisa.
+   ========================================================================= */
+
+var memoria_ = {};
+
+function planilha_() {
+  if (!memoria_.planilha) {
+    var id = PropertiesService.getScriptProperties().getProperty('planilha_id');
+    var ss = null;
+    try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { ss = null; }
+    if (!ss && id) { ss = SpreadsheetApp.openById(id); }
+    if (!ss) { throw erro_('Planilha não encontrada. Rode o menu AQS-NSP → Instalar na planilha da AQS.'); }
+    if (!id) { PropertiesService.getScriptProperties().setProperty('planilha_id', ss.getId()); }
+    memoria_.planilha = ss;
+  }
+  return memoria_.planilha;
+}
+
+function tabela_(nome) {
+  var chave = 'tab_' + nome;
+  if (memoria_[chave]) { return memoria_[chave]; }
+  var colunas = ABAS[nome];
+  var aba = planilha_().getSheetByName(nome);
+  if (!aba) { throw erro_('A aba "' + nome + '" não existe. Use o menu AQS-NSP → Instalar.'); }
+  var dados = null;
+
+  function ler() {
+    if (dados) { return dados; }
+    var ultima = aba.getLastRow();
+    var valores = ultima < 2 ? [] : aba.getRange(2, 1, ultima - 1, colunas.length).getValues();
+    dados = [];
+    valores.forEach(function (linha, i) {
+      if (String(linha[0]) === '') { return; }
+      var o = { _linha: i + 2 };
+      colunas.forEach(function (c, j) { o[c] = texto_(linha[j], c); });
+      dados.push(o);
+    });
+    return dados;
+  }
+
+  function linhaDe(o) { return colunas.map(function (c) { return o[c] === undefined || o[c] === null ? '' : String(o[c]); }); }
+
+  function garantirLinhas(ate) {
+    var faltam = ate - aba.getMaxRows();
+    if (faltam > 0) { aba.insertRowsAfter(aba.getMaxRows(), faltam + 50); }
+  }
+
+  var tab = {
+    todos: function () { return ler().slice(); },
+    buscar: function (id) {
+      return ler().filter(function (o) { return o[colunas[0]] === String(id); })[0] || null;
+    },
+    inserir: function (o) { tab.inserirVarios([o]); },
+    anexar: function (o) { aba.appendRow(linhaDe(o)); dados = null; },
+    inserirVarios: function (lista) {
+      if (!lista.length) { return; }
+      var inicio = aba.getLastRow() + 1;
+      garantirLinhas(inicio + lista.length - 1);
+      var faixa = aba.getRange(inicio, 1, lista.length, colunas.length);
+      faixa.setNumberFormat('@');
+      faixa.setValues(lista.map(linhaDe));
+      dados = null;
+    },
+    atualizar: function (id, campos) {
+      var o = tab.buscar(id);
+      if (!o) { throw erro_('Registro não encontrado em ' + nome + '.'); }
+      var novo = Object.assign({}, o, campos);
+      var faixa = aba.getRange(o._linha, 1, 1, colunas.length);
+      faixa.setNumberFormat('@');
+      faixa.setValues([linhaDe(novo)]);
+      dados = null;
+    },
+    excluir: function (id) {
+      var o = tab.buscar(id);
+      if (!o) { return; }
+      aba.deleteRow(o._linha);
+      dados = null;
+    }
+  };
+  memoria_[chave] = tab;
+  return tab;
+}
+
+/* Valor de célula → texto. Datas digitadas à mão na planilha viram
+   AAAA-MM-DD (ou data e hora, nas colunas de instante). */
+function texto_(v, coluna) {
+  if (v === null || v === undefined) { return ''; }
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    var instante = /_em$|ultimo_acesso|quando/.test(coluna || '');
+    return Utilities.formatDate(v, FUSO, instante ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd');
+  }
+  if (v === true) { return 'sim'; }
+  if (v === false) { return 'nao'; }
+  return String(v).trim();
+}
+
+function prepararAbas_() {
+  var ss = planilha_();
+  Object.keys(ABAS).forEach(function (nome) {
+    var aba = ss.getSheetByName(nome) || ss.insertSheet(nome);
+    var colunas = ABAS[nome];
+    if (aba.getMaxColumns() < colunas.length) {
+      aba.insertColumnsAfter(aba.getMaxColumns(), colunas.length - aba.getMaxColumns());
+    }
+    aba.getRange(1, 1, aba.getMaxRows(), colunas.length).setNumberFormat('@');
+    aba.getRange(1, 1, 1, colunas.length).setValues([colunas]).setFontWeight('bold')
+      .setBackground('#0b2f5c').setFontColor('#ffffff');
+    aba.setFrozenRows(1);
+  });
+  /* A aba padrão "Página1"/"Sheet1" vazia, se existir, sai do caminho. */
+  ['Página1', 'Sheet1', 'Planilha1'].forEach(function (n) {
+    var aba = ss.getSheetByName(n);
+    if (aba && aba.getLastRow() === 0 && ss.getSheets().length > 1) { ss.deleteSheet(aba); }
+  });
+  memoria_ = { planilha: ss };
+}
+
+function pastaEvidencias_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('pasta_evidencias');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (e) { /* apagada: cria outra */ }
+  }
+  var pasta = DriveApp.createFolder('AQS-NSP — Evidências (privado, não compartilhar)');
+  props.setProperty('pasta_evidencias', pasta.getId());
+  return pasta;
+}
+
+function carregarFeriados_() {
+  var tab = tabela_('Feriados');
+  if (tab.todos().length) { return; }
+  var lista = [
+    ['2026-01-01', 'Confraternização Universal'], ['2026-04-03', 'Sexta-feira da Paixão'],
+    ['2026-04-21', 'Tiradentes'], ['2026-05-01', 'Dia do Trabalho'],
+    ['2026-08-15', 'Adesão do Pará'], ['2026-09-07', 'Independência do Brasil'],
+    ['2026-10-12', 'Nossa Senhora Aparecida'], ['2026-11-02', 'Finados'],
+    ['2026-11-15', 'Proclamação da República'], ['2026-11-20', 'Consciência Negra'],
+    ['2026-12-08', 'Nossa Senhora da Conceição (Belém)'], ['2026-12-25', 'Natal'],
+    ['2027-01-01', 'Confraternização Universal'], ['2027-03-26', 'Sexta-feira da Paixão'],
+    ['2027-04-21', 'Tiradentes'], ['2027-05-01', 'Dia do Trabalho'],
+    ['2027-08-15', 'Adesão do Pará'], ['2027-09-07', 'Independência do Brasil'],
+    ['2027-10-12', 'Nossa Senhora Aparecida'], ['2027-11-02', 'Finados'],
+    ['2027-11-15', 'Proclamação da República'], ['2027-11-20', 'Consciência Negra'],
+    ['2027-12-08', 'Nossa Senhora da Conceição (Belém)'], ['2027-12-25', 'Natal']
+  ];
+  tab.inserirVarios(lista.map(function (f) { return { data: f[0], descricao: f[1] }; }));
+}
+
+/* A equipe e as 16 atividades atuais do NSP (tudo editável depois na tela
+   Gerenciar). Os adjuntos entram sem e-mail: a chefia cadastra o e-mail e
+   gera a senha de cada um. */
+function carregarDadosIniciais_(nomeChefia, emailChefia) {
+  var email = normalizarEmail_(emailChefia);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { throw erro_('E-mail da chefia inválido.'); }
+  var agora = agora_(), hoje = hoje_();
+  var chefia = { id: novoId_(), nome: limitar_(nomeChefia, 80), email: email, papel: 'chefia', ativo: 'sim',
+                 trocar_senha: 'sim', criado_em: agora };
+  var equipe = {
+    leticia: { id: novoId_(), nome: 'Ten Letícia' },
+    wallace: { id: novoId_(), nome: 'Ten Wallace' },
+    balieiro: { id: novoId_(), nome: 'Ten Balieiro' }
+  };
+  var usuarios = tabela_('Usuarios');
+  usuarios.inserir(chefia);
+  usuarios.inserirVarios(Object.keys(equipe).map(function (k) {
+    return { id: equipe[k].id, nome: equipe[k].nome, email: '', papel: 'adjunto', ativo: 'sim',
+             trocar_senha: 'sim', criado_em: agora };
+  }));
+
+  var L = equipe.leticia.id, W = equipe.wallace.id, B = equipe.balieiro.id, C = chefia.id;
+  var lista = [
+    ['Verificar o SIGADAER e os retornos das notificações', 'Verificação diária do SIGADAER e dos retornos das notificações.', 'diaria', '', [L]],
+    ['Analisar as notificações recebidas e encaminhar ao responsável', 'Analisar as notificações recebidas e encaminhar ao responsável para elaboração do plano de ação.', 'demanda', '', [L]],
+    ['Notificar no NOTIVISA', 'Lançar no NOTIVISA, mensalmente, as notificações do período.', 'mensal', 31, [L]],
+    ['Salvar os retornos das notificações na pasta do setor', 'Arquivar na pasta do setor os retornos das notificações.', 'semanal', 5, [L]],
+    ['Realizar auditoria cirúrgica', 'Auditoria de cirurgia segura, uma vez por semana.', 'semanal', 5, [W]],
+    ['Realizar auditoria de identificação do paciente', 'Auditoria do protocolo de identificação, uma vez por semana.', 'semanal', 5, [W]],
+    ['Acompanhar as observações de higienização das mãos', 'Acompanhar as observações de higienização das mãos e estimular o grupo de observadores.', 'mensal', 31, [B]],
+    ['Auditar LPP, queda e SBAR dos pacientes baixados no mês', 'Auditar lesão por pressão (LPP), quedas e a comunicação SBAR de todos os pacientes baixados no mês.', 'mensal', 10, [B]],
+    ['Revisar o protocolo de identificação e o protocolo de flebite', 'Incluir no protocolo de identificação as alterações de pulseiras e etiquetas e revisar o protocolo de flebite.', 'pontual', '', [B]],
+    ['Acompanhar as auditorias mensais do HEMOPA e os relatórios', 'Acompanhar as auditorias mensais do HEMOPA e os respectivos relatórios.', 'mensal', 31, [B]],
+    ['Realizar treinamentos e orientações', 'Treinamentos e orientações conforme o cronograma ou a demanda.', 'demanda', '', [L]],
+    ['Reunião com os anestesistas', 'Etapa única, não recorrente.', 'pontual', '', [L, B]],
+    ['Apresentação de indicadores e despacho com a chefia', 'Fazer a apresentação de indicadores no layout previsto e despachar com a chefia até o dia 15 de cada mês.', 'mensal', 15, [B]],
+    ['Apresentar os indicadores mensais', 'Apresentação mensal dos indicadores. Responsável a confirmar.', 'mensal', 31, [C]],
+    ['Encaminhar os dados mensais da CGC', 'Salvar os dados mensais na planilha da CGC até o dia 05 de cada mês.', 'mensal', 5, [B]],
+    ['Analisar incidentes conforme a demanda', 'Analisar os incidentes de acordo com a demanda de ocorrência.', 'demanda', '', [L, B]]
+  ];
+  var atividades = lista.map(function (x, i) {
+    return { id: novoId_(), ordem: String(i + 1), titulo: x[0], descricao: x[1], tipo: x[2], dia: String(x[3]),
+             prazo: '', responsaveis: x[4].join(','), ativa: 'sim', inicio: hoje, criado_em: agora };
+  });
+  tabela_('Atividades').inserirVarios(atividades);
+  atividades.filter(function (a) { return a.tipo === 'pontual'; })
+    .forEach(function (a) { sincronizarPontual_(a.id, ''); });
+  gerarTarefas_(tabela_('Atividades').todos());
+  PropertiesService.getScriptProperties().setProperty('geracao', hoje);
+
+  var senha = definirSenhaProvisoria_(usuarios.buscar(chefia.id), null);
+  registrar_('instalação', 'instalou a ferramenta', chefia.nome);
+  mudouAlgo_();
+  return { email: email, senha: senha };
+}
+
+/* =========================================================================
+   INTERNO — utilidades
+   ========================================================================= */
+
+function comTrava_(fn) {
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try { return fn(); } finally { trava.releaseLock(); }
+}
+
+function versaoAtual_() {
+  return Number(PropertiesService.getScriptProperties().getProperty('versao') || 0);
+}
+
+function mudouAlgo_() {
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('versao', String(Number(props.getProperty('versao') || 0) + 1));
+}
+
+/* appendRow é atômico na própria planilha: o registro pode ser gravado
+   fora da trava sem risco de duas execuções escreverem na mesma linha. */
+function registrar_(quem, acao, detalhe) {
+  try {
+    tabela_('Registro').anexar({ quando: agora_(), usuario: quem, acao: acao, detalhe: limitar_(detalhe, 300) });
+  } catch (e) { /* o registro nunca impede a ação */ }
+}
+
+function acharTarefa_(id) {
+  var t = tabela_('Tarefas').buscar(id);
+  if (!t) { throw erro_('Tarefa não encontrada (talvez tenha sido removida).'); }
+  return t;
+}
+
+function acharAtividade_(id) {
+  var a = tabela_('Atividades').buscar(id);
+  if (!a) { throw erro_('Atividade não encontrada.'); }
+  return a;
+}
+
+function tituloTarefa_(t) {
+  var a = tabela_('Atividades').buscar(t.atividade_id);
+  return (a ? a.titulo : 'tarefa') + (t.titulo ? ' — ' + t.titulo : '') + (t.prazo ? ' (' + t.prazo + ')' : '');
+}
+
+function contarPor_(lista, campo) {
+  var m = {};
+  lista.forEach(function (x) { m[x[campo]] = (m[x[campo]] || 0) + 1; });
+  return m;
+}
+
+function listaIds_(texto) {
+  return String(texto || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+function sim_(v) { return v === true || String(v).toLowerCase() === 'sim'; }
+
+function normalizarEmail_(e) { return String(e || '').trim().toLowerCase(); }
+
+function limitar_(texto, max) {
+  return String(texto === null || texto === undefined ? '' : texto).trim().slice(0, max);
+}
+
+function nomeSeguro_(nome) {
+  var n = String(nome || 'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^\.+/, '').trim();
+  return (n || 'arquivo').slice(-120);
+}
+
+function novoId_() { return Utilities.getUuid(); }
+
+function erro_(mensagem) { return new Error(mensagem); }
+
+  return {
+    publicas: {doGet: doGet, onOpen: onOpen, instalar: instalar, senhaProvisoriaDaLinha: senhaProvisoriaDaLinha, mostrarEnderecoDoApp: mostrarEnderecoDoApp, entrar: entrar, sair: sair, trocarSenha: trocarSenha, carregar: carregar, versao: versao, detalheTarefa: detalheTarefa, atualizarTarefa: atualizarTarefa, registrarExecucao: registrarExecucao, comentar: comentar, excluirComentario: excluirComentario, enviarEvidencia: enviarEvidencia, baixarEvidencia: baixarEvidencia, excluirEvidencia: excluirEvidencia, darCiencia: darCiencia, salvarAviso: salvarAviso, encerrarAviso: encerrarAviso, salvarAtividade: salvarAtividade, salvarUsuario: salvarUsuario, gerarSenhaProvisoria: gerarSenhaProvisoria, excluirUsuario: excluirUsuario},
+    internas: {sessao_: sessao_, exigirChefia_: exigirChefia_, exigirResponsavel_: exigirResponsavel_, exigirChefiaRestante_: exigirChefiaRestante_, definirSenhaProvisoria_: definirSenhaProvisoria_, hashSenha_: hashSenha_, hex_: hex_, gerarSenha_: gerarSenha_, problemaSenha_: problemaSenha_, publicoUsuario_: publicoUsuario_, gerarTarefasSeNecessario_: gerarTarefasSeNecessario_, gerarTarefas_: gerarTarefas_, datasDaAtividade_: datasDaAtividade_, sincronizarPontual_: sincronizarPontual_, removerTarefasFuturasVazias_: removerTarefasFuturasVazias_, hoje_: hoje_, agora_: agora_, dois_: dois_, paraUtc_: paraUtc_, deUtc_: deUtc_, somarDias_: somarDias_, diaDaSemana_: diaDaSemana_, ultimoDia_: ultimoDia_, maiorData_: maiorData_, dataValida_: dataValida_, semanaIso_: semanaIso_, diaUtil_: diaUtil_, antecipar_: antecipar_, primeiroDiaDoMesAnterior_: primeiroDiaDoMesAnterior_, dataRef_: dataRef_, feriadosMapa_: feriadosMapa_, planilha_: planilha_, tabela_: tabela_, texto_: texto_, prepararAbas_: prepararAbas_, pastaEvidencias_: pastaEvidencias_, carregarFeriados_: carregarFeriados_, carregarDadosIniciais_: carregarDadosIniciais_, comTrava_: comTrava_, versaoAtual_: versaoAtual_, mudouAlgo_: mudouAlgo_, registrar_: registrar_, acharTarefa_: acharTarefa_, acharAtividade_: acharAtividade_, tituloTarefa_: tituloTarefa_, contarPor_: contarPor_, listaIds_: listaIds_, sim_: sim_, normalizarEmail_: normalizarEmail_, limitar_: limitar_, nomeSeguro_: nomeSeguro_, novoId_: novoId_, erro_: erro_},
+    reiniciarMemoria: function () { memoria_ = {}; }
+  };
+}
+
+/* =========================================================================
+   HABE · AQS e NSP — ponte da DEMONSTRAÇÃO
+   Roda o mesmo Codigo.gs no navegador (sobre o simulador), com dados
+   fictícios, e oferece à tela o mesmo papel do google.script.run.
+   Só entra no demo.html (gerado por scripts/gerar-demo.mjs).
+   ========================================================================= */
+
+var DemoAQS = (function () {
+  'use strict';
+
+  var CHAVE = 'aqs_demo_simples_v1';
+  var SENHA = 'demo1234';
+  var PERFIS = [
+    { chave: 'chefia', nome: 'Maj Oliveira', email: 'chefia@demo.local', papel: 'chefia' },
+    { chave: 'souza', nome: 'Ten Souza', email: 'souza@demo.local', papel: 'adjunto' },
+    { chave: 'costa', nome: 'Ten Costa', email: 'costa@demo.local', papel: 'adjunto' },
+    { chave: 'lima', nome: 'Ten Lima', email: 'lima@demo.local', papel: 'adjunto' }
+  ];
+
+  var guardado = null;
+  try { guardado = JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { guardado = null; }
+  var amb = SimuladorAQS.criarAmbiente(guardado);
+  var S = criarServidorAQS(amb.globais);
+  if (!guardado) { semear(); salvar(); }
+
+  function salvar() {
+    try { sessionStorage.setItem(CHAVE, JSON.stringify(amb.estado)); } catch (e) {
+      /* Sem espaço (anexos grandes): guarda sem os arquivos. */
+      try {
+        var leve = JSON.parse(JSON.stringify(amb.estado));
+        leve.arquivos = {};
+        sessionStorage.setItem(CHAVE, JSON.stringify(leve));
+      } catch (e2) { /* segue só em memória */ }
+    }
+  }
+
+  function chamar(nome, args) {
+    return new Promise(function (ok, falha) {
+      setTimeout(function () {
+        if (/_$/.test(nome) || typeof S.publicas[nome] !== 'function') { return falha(new Error('Função não disponível: ' + nome)); }
+        S.reiniciarMemoria();
+        try {
+          var r = S.publicas[nome].apply(null, args || []);
+          salvar();
+          ok(r === undefined ? undefined : JSON.parse(JSON.stringify(r)));
+        } catch (e) {
+          salvar();
+          falha(new Error(e && e.message || String(e)));
+        }
+      }, 120);
+    });
+  }
+
+  function reiniciar() {
+    try { sessionStorage.removeItem(CHAVE); sessionStorage.removeItem('aqs_token'); } catch (e) { /* nada */ }
+    location.reload();
+  }
+
+  /* PDF mínimo e válido, para os anexos fictícios abrirem de verdade. */
+  function pdf(texto) {
+    var conteudo = 'BT /F1 18 Tf 60 760 Td (' + texto.replace(/[()\\]/g, '') + ') Tj 0 -28 Td /F1 12 Tf (Documento ficticio de demonstracao - HABE AQS e NSP) Tj ET';
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      '<< /Length ' + conteudo.length + ' >>\nstream\n' + conteudo + '\nendstream',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+    ];
+    var s = '%PDF-1.4\n', pos = [];
+    objs.forEach(function (o, i) { pos.push(s.length); s += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var xref = s.length;
+    s += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    pos.forEach(function (p) { s += ('0000000000' + p).slice(-10) + ' 00000 n \n'; });
+    s += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    return SimuladorAQS.utf8(s).map(function (b) { return b > 127 ? b - 256 : b; });
+  }
+
+  /* ---------- dados fictícios ---------- */
+  function semear() {
+    var I = S.internas, U = amb.globais.Utilities;
+    var semente = 7;
+    function sorte() { semente = (semente * 16807) % 2147483647; return semente / 2147483647; }
+
+    I.prepararAbas_();
+    I.carregarFeriados_();
+    var hoje = I.hoje_(), agora = I.agora_();
+    var ids = {};
+    I.tabela_('Usuarios').inserirVarios(PERFIS.map(function (p) {
+      var sal = U.getUuid();
+      ids[p.chave] = U.getUuid();
+      return { id: ids[p.chave], nome: p.nome, email: p.email, papel: p.papel, ativo: 'sim', senha_sal: sal,
+               senha_hash: I.hashSenha_(SENHA, sal), trocar_senha: 'nao', criado_em: agora, ultimo_acesso: '' };
+    }));
+    var S1 = ids.souza, C1 = ids.costa, L1 = ids.lima, CH = ids.chefia;
+    var lista = [
+      ['Verificar o SIGADAER e os retornos das notificações', 'Verificação diária do SIGADAER e dos retornos das notificações.', 'diaria', '', [S1]],
+      ['Analisar as notificações recebidas e encaminhar ao responsável', 'Analisar as notificações e encaminhar ao responsável para o plano de ação.', 'demanda', '', [S1]],
+      ['Notificar no NOTIVISA', 'Lançar no NOTIVISA, mensalmente, as notificações do período.', 'mensal', 31, [S1]],
+      ['Salvar os retornos das notificações na pasta do setor', 'Arquivar na pasta do setor os retornos das notificações.', 'semanal', 5, [S1]],
+      ['Realizar auditoria cirúrgica', 'Auditoria de cirurgia segura, uma vez por semana.', 'semanal', 5, [C1]],
+      ['Realizar auditoria de identificação do paciente', 'Auditoria do protocolo de identificação, uma vez por semana.', 'semanal', 5, [C1]],
+      ['Acompanhar as observações de higienização das mãos', 'Acompanhar as observações e estimular o grupo de observadores.', 'mensal', 31, [L1]],
+      ['Auditar LPP, queda e SBAR dos pacientes baixados no mês', 'Auditar LPP, quedas e SBAR de todos os pacientes baixados no mês.', 'mensal', 10, [L1]],
+      ['Revisar o protocolo de identificação e o protocolo de flebite', 'Incluir as alterações de pulseiras e etiquetas e revisar o protocolo de flebite.', 'pontual', 10, [L1]],
+      ['Acompanhar as auditorias mensais do HEMOPA e os relatórios', 'Acompanhar as auditorias mensais do HEMOPA e os relatórios.', 'mensal', 31, [L1]],
+      ['Realizar treinamentos e orientações', 'Treinamentos e orientações conforme o cronograma ou a demanda.', 'demanda', '', [S1]],
+      ['Reunião com os anestesistas', 'Etapa única, não recorrente.', 'pontual', 3, [S1, L1]],
+      ['Apresentação de indicadores e despacho com a chefia', 'Apresentar os indicadores no layout previsto e despachar com a chefia até o dia 15.', 'mensal', 15, [L1]],
+      ['Apresentar os indicadores mensais', 'Apresentação mensal dos indicadores.', 'mensal', 31, [CH]],
+      ['Encaminhar os dados mensais da CGC', 'Salvar os dados mensais na planilha da CGC até o dia 05.', 'mensal', 5, [L1]],
+      ['Analisar incidentes conforme a demanda', 'Analisar os incidentes de acordo com a demanda de ocorrência.', 'demanda', '', [S1, L1]]
+    ];
+    var inicio = I.somarDias_(hoje, -40);
+    var ats = lista.map(function (x, i) {
+      var pontual = x[2] === 'pontual';
+      return { id: U.getUuid(), ordem: String(i + 1), titulo: x[0], descricao: x[1], tipo: x[2],
+               dia: pontual ? '' : String(x[3]), prazo: pontual ? I.antecipar_(I.somarDias_(hoje, x[3]), I.feriadosMapa_()) : '',
+               responsaveis: x[4].join(','), ativa: 'sim', inicio: inicio, criado_em: agora };
+    });
+    I.tabela_('Atividades').inserirVarios(ats);
+    ats.filter(function (a) { return a.tipo === 'pontual'; }).forEach(function (a) { I.sincronizarPontual_(a.id, a.prazo); });
+    I.gerarTarefas_(I.tabela_('Atividades').todos());
+
+    /* Histórico: a maioria do que já venceu foi feita; algumas atrasadas. */
+    var tab = I.tabela_('Tarefas');
+    var tarefas = tab.todos();
+    var atrasadasPorPessoa = {};
+    tarefas.forEach(function (t) {
+      var a = ats.filter(function (x) { return x.id === t.atividade_id; })[0];
+      var dono = a.responsaveis.split(',')[0];
+      if (t.prazo && t.prazo < hoje) {
+        var deixar = (atrasadasPorPessoa[dono] || 0) < 2 && sorte() < 0.12;
+        if (deixar) { atrasadasPorPessoa[dono] = (atrasadasPorPessoa[dono] || 0) + 1; return; }
+        tab.atualizar(t.id, { situacao: 'concluida', concluida_por: dono,
+          concluida_em: (sorte() < 0.85 ? t.prazo : I.somarDias_(t.prazo, 1)) + ' 15:' + (10 + Math.floor(sorte() * 40)) + ':00' });
+      } else if (t.prazo === hoje && sorte() < 0.35) {
+        tab.atualizar(t.id, { situacao: 'andamento' });
+      }
+    });
+
+    /* Execuções sob demanda já registradas. */
+    function execucao(indice, dono, titulo, diasAtras) {
+      var data = I.antecipar_(I.somarDias_(hoje, -diasAtras), I.feriadosMapa_());
+      var id = U.getUuid();
+      tab.inserir({ id: id, atividade_id: ats[indice].id, referencia: '', titulo: titulo, prazo: data, situacao: 'concluida',
+                    observacao: '', concluida_em: data + ' 14:20:00', concluida_por: dono, criado_em: data + ' 14:20:00', criado_por: dono });
+      return id;
+    }
+    var inc = execucao(15, L1, 'Incidente 037 — queda no leito', 9);
+    execucao(15, S1, 'Incidente 041 — troca de pulseira de identificação', 3);
+    var treino = execucao(10, S1, 'Treinamento: higiene das mãos — UTI', 12);
+    execucao(1, S1, 'Notificação 112 — erro de medicação (encaminhada à Clínica Médica)', 5);
+
+    /* Anexos (PDFs fictícios) e comentários. */
+    var pasta = I.pastaEvidencias_();
+    function anexo(tarefaId, nome, dono, texto) {
+      var bytes = pdf(texto);
+      var f = pasta.createFile(U.newBlob(bytes, 'application/pdf', nome));
+      I.tabela_('Evidencias').inserir({ id: U.getUuid(), tarefa_id: tarefaId, nome: nome, tipo_mime: 'application/pdf',
+        tamanho: String(bytes.length), arquivo_id: f.getId(), enviado_por: dono, enviado_em: agora });
+    }
+    anexo(inc, 'Analise-incidente-037-queda.pdf', L1, 'Analise do incidente 037');
+    anexo(treino, 'Lista-de-presenca-UTI.pdf', S1, 'Lista de presenca - treinamento UTI');
+    var cirurgica = tab.todos().filter(function (t) { return t.atividade_id === ats[4].id && t.situacao === 'concluida'; }).pop();
+    if (cirurgica) { anexo(cirurgica.id, 'Checklist-cirurgia-segura.pdf', C1, 'Checklist de cirurgia segura'); }
+
+    function comentario(tarefaId, autorChave, texto) {
+      var p = PERFIS.filter(function (x) { return x.chave === autorChave; })[0];
+      I.tabela_('Comentarios').inserir({ id: U.getUuid(), tarefa_id: tarefaId, autor_id: ids[autorChave], autor_nome: p.nome,
+        autor_papel: p.papel, texto: texto, criado_em: agora });
+    }
+    comentario(inc, 'chefia', 'Ótima análise, Ten Lima. Encaminhe o plano de ação à Clínica Médica.');
+    comentario(inc, 'lima', 'Encaminhado hoje pela manhã.');
+    var aberta = tab.todos().filter(function (t) { return t.situacao !== 'concluida' && t.prazo && t.prazo < hoje; })[0];
+    if (aberta) { comentario(aberta.id, 'chefia', 'Esta tarefa está atrasada. Consegue concluir até amanhã?'); }
+
+    /* Avisos da chefia. */
+    var avisoUrgente = U.getUuid();
+    I.tabela_('Avisos').inserirVarios([
+      { id: avisoUrgente, titulo: 'Prazo da CGC: dados até o dia 05', mensagem: 'Os dados mensais da CGC devem estar salvos na planilha até o dia 05. Quem depender de outros setores, solicite com antecedência.',
+        urgente: 'sim', prazo: '', criado_por: CH, criado_em: agora, ativo: 'sim' },
+      { id: U.getUuid(), titulo: 'Bem-vindos à nova ferramenta', mensagem: 'Registrem aqui as tarefas do NSP, anexem as evidências na própria tarefa e usem os comentários para dúvidas.',
+        urgente: 'nao', prazo: '', criado_por: CH, criado_em: agora, ativo: 'sim' }
+    ]);
+    I.tabela_('Ciencias').inserir({ aviso_id: avisoUrgente, usuario_id: L1, em: agora });
+    amb.globais.PropertiesService.getScriptProperties().setProperty('geracao', hoje);
+  }
+
+  return { chamar: chamar, perfis: function () { return PERFIS.slice(); }, senha: SENHA, reiniciar: reiniciar };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var BRASAO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEyMDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iQnJhc8OjbyBkbyBIb3NwaXRhbCBkZSBBZXJvbsOhdXRpY2EgZGUgQmVsw6ltIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Im91cm8iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmZmU5MjAiLz48c3RvcCBvZmZzZXQ9IjU1JSIgIHN0b3AtY29sb3I9IiNmMmQ0MDAiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNjOWE4MDAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ib3Vyb1BlY2EiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmOWU4OGMiLz48c3RvcCBvZmZzZXQ9IjQ1JSIgIHN0b3AtY29sb3I9IiNlOGM5M2EiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiOTliMTQiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idmVyZGUiIHgxPSIwLjIiIHkxPSIwIiB4Mj0iMC42IiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjMWVhMDJmIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDg2NDFhIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImNhbXBvSW50ZXJubyI+PHBhdGggZD0iTTk1LDMwMCBIOTA1IFY2OTAgQzkwNSw5MDUgNzYyLDEwNDYgNTAwLDExMDQgQzIzOCwxMDQ2IDk1LDkwNSA5NSw2OTAgWiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxwYXRoIGQ9Ik0xOCwxOCBIOTgyIFY3MDAgQzk4Miw5NTIgODAwLDExMjIgNTAwLDExODggQzIwMCwxMTIyIDE4LDk1MiAxOCw3MDAgWiIgZmlsbD0idXJsKCNvdXJvKSIgc3Ryb2tlPSIjYTk4YzAwIiBzdHJva2Utd2lkdGg9IjYiLz48cmVjdCB4PSI5NSIgeT0iOTIiIHdpZHRoPSI4MTAiIGhlaWdodD0iMTgwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM3YTY2MDAiIHN0cm9rZS13aWR0aD0iNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxMiwxNzgpIHNjYWxlKDAuOTQpIiBmaWxsPSJ1cmwoI291cm9QZWNhKSIgc3Ryb2tlPSIjOGY3NTAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTS0xNiwtMzAgQy01NCwtNTAgLTEwOCwtNTIgLTE0NiwtMzQgQy0xMDgsLTM0IC03NCwtMjUgLTQ2LC0xMSBMLTE2LC0xMyBaIi8+PHBhdGggZD0iTS0xNiwtOCAgQy01MiwtMTkgLTEwMCwtMTcgLTEzMiwtNCAgQy0xMDAsLTQgIC02NiwzICAgLTQyLDEzICBMLTE2LDEwIFoiLz48cGF0aCBkPSJNMTYsLTMwICBDNTQsLTUwICAxMDgsLTUyICAxNDYsLTM0ICBDMTA4LC0zNCAgNzQsLTI1ICA0NiwtMTEgIEwxNiwtMTMgWiIvPjxwYXRoIGQ9Ik0xNiwtOCAgIEM1MiwtMTkgIDEwMCwtMTcgIDEzMiwtNCAgIEMxMDAsLTQgICA2NiwzICAgIDQyLDEzICAgTDE2LDEwIFoiLz48cGF0aCBkPSJNMCwtNTggQzE3LC01OCAyOCwtNDUgMjgsLTMwIEMyOCwtMTUgMTcsLTQgMCwtNCBDLTE3LC00IC0yOCwtMTUgLTI4LC0zMCBDLTI4LC00NSAtMTcsLTU4IDAsLTU4IFogTTAsLTQ3IEMtMTAsLTQ3IC0xNywtMzkgLTE3LC0zMCBDLTE3LC0yMSAtMTAsLTE0IDAsLTE0IEMxMCwtMTQgMTcsLTIxIDE3LC0zMCBDMTcsLTM5IDEwLC00NyAwLC00NyBaIi8+PHJlY3QgeD0iLTUiIHk9Ii01MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjgyIi8+PHJlY3QgeD0iLTMxIiB5PSIyNCIgd2lkdGg9IjYyIiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxwYXRoIGQ9Ik0tMTEsNDAgSDExIEw5LDgwIEwwLDkyIEwtOSw4MCBaIi8+PHBhdGggZD0iTS0xMSw1MCBIMTEgTS0xMSw2MCBIMTEgTS0xMSw3MCBIMTEiIHN0cm9rZT0iIzhmNzUwMCIgc3Ryb2tlLXdpZHRoPSIzLjUiIGZpbGw9Im5vbmUiLz48L2c+PHRleHQgeD0iMzU4IiB5PSIyMzQiIGZvbnQtZmFtaWx5PSInQXJpYWwgQmxhY2snLCdBcmlhbCBCb2xkJyxBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNDgiIGxldHRlci1zcGFjaW5nPSI3IiBmaWxsPSIjOGQwMDAwIj5IQUJFPC90ZXh0Pjx0ZXh0IHg9IjM1MiIgeT0iMjI4IiBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywnQXJpYWwgQm9sZCcsQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTQ4IiBsZXR0ZXItc3BhY2luZz0iNyIgZmlsbD0iI2VlMTExMSI+SEFCRTwvdGV4dD48cGF0aCBkPSJNOTUsMzAwIEg5MDUgVjY5MCBDOTA1LDkwNSA3NjIsMTA0NiA1MDAsMTEwNCBDMjM4LDEwNDYgOTUsOTA1IDk1LDY5MCBaIiBmaWxsPSIjMjlhZWRlIiBzdHJva2U9IiM3YTY2MDAiIHN0cm9rZS13aWR0aD0iNSIvPjxnIGNsaXAtcGF0aD0idXJsKCNjYW1wb0ludGVybm8pIj48cGF0aCBkPSJNMTQ4LDgwOCBMMTc4LDczMCBMMjE0LDY4MiBMMjU2LDY0NCBMMjkyLDYyNCBMMzIyLDU4NCBMMzQ2LDU0MCBMMzkyLDUzMCBMNDE4LDU3NiBMNDM2LDYxNiBMNDcyLDYzNCBMNTAyLDYwNCBMNTMwLDU3MiBMNTYwLDU1OCBMNTg4LDU4MCBMNjAyLDYyMCBMNjI4LDY1MCBMNjgwLDY2NiBMNzI4LDY3OCBMNzc4LDY5NCBMODIyLDcxOCBMODU0LDc2MCBMODY0LDgwOCBMODQ2LDg1MiBMODI2LDg5NCBMODA2LDk0MCBMNzc0LDk4OCBMNzI0LDEwMjggTDY2MiwxMDU4IEw1ODYsMTA3NCBMNTA2LDEwNzYgTDQzMiwxMDYwIEwzNzAsMTAzMiBMMzE2LDk5NiBMMjY4LDk1MCBMMjI4LDkwMiBMMTg4LDg1OCBaIiBmaWxsPSJ1cmwoI3ZlcmRlKSIgc3Ryb2tlPSIjMDU0ZDEwIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTkwLDg1MiBDMjY0LDgzMCAzMjYsODY0IDM5Niw4NDYgQzQ2Miw4MjggNTA0LDc5NiA1NjgsNzg4IEM2MjYsNzgwIDY2OCw3OTIgNzE0LDc4MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmRmZmYyIiBzdHJva2Utd2lkdGg9IjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDAsNDUyKSBzY2FsZSgwLjU4KSIgc3Ryb2tlPSIjOGY3NTAwIiBzdHJva2Utd2lkdGg9IjQiPjxyZWN0IHg9Ii01IiB5PSItMTc2IiB3aWR0aD0iMTAiIGhlaWdodD0iMzAwIiBmaWxsPSJ1cmwoI291cm9QZWNhKSIvPjxyZWN0IHg9Ii00NiIgeT0iNzAiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9InVybCgjb3Vyb1BlY2EpIi8+PHBhdGggZD0iTS0xMyw5NiBIMTMgVjE4NiBMMCwyMDAgTC0xMywxODYgWiIgZmlsbD0idXJsKCNvdXJvUGVjYSkiLz48cGF0aCBkPSJNLTEzLDExMCBIMTMgTS0xMywxMzIgSDEzIE0tMTMsMTU0IEgxMyIgc3Ryb2tlPSIjOGY3NTAwIiBzdHJva2Utd2lkdGg9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMCwtMTg2IEM2LC0xOTIgLTIwLC0xNzQgLTIwLC0xNTIgQy0yMCwtMTI4IDE4LC0xMjAgMTgsLTk0IEMxOCwtNjggLTIwLC02MiAtMjAsLTM2IEMtMjAsLTEwIDE4LC00IDE4LDIyIEMxOCw0NiAtNiw1OCAtMjQsNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNvdXJvUGVjYSkiIHN0cm9rZS13aWR0aD0iMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMCwtMTg2IEM2LC0xOTIgLTIwLC0xNzQgLTIwLC0xNTIgQy0yMCwtMTI4IDE4LC0xMjAgMTgsLTk0IEMxOCwtNjggLTIwLC02MiAtMjAsLTM2IEMtMjAsLTEwIDE4LC00IDE4LDIyIEMxOCw0NiAtNiw1OCAtMjQsNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhmNzUwMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSItMTg4IiByPSIxMSIgZmlsbD0idXJsKCNvdXJvUGVjYSkiLz48L2c+PGc+PHBhdGggZD0iTTczMiwzNTIgSDc5MiBWNDEwIEg4NTAgVjQ3MCBINzkyIFY1MjggSDczMiBWNDcwIEg2NzQgVjQxMCBINzMyIFoiIGZpbGw9IiNmZmZkZjAiIHN0cm9rZT0iI2ZmZmRmMCIgc3Ryb2tlLXdpZHRoPSIyNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03MzIsMzUyIEg3OTIgVjQxMCBIODUwIFY0NzAgSDc5MiBWNTI4IEg3MzIgVjQ3MCBINjc0IFY0MTAgSDczMiBaIiBmaWxsPSIjZDYxNDE0IiBzdHJva2U9IiM4ZDAwMDAiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48L2c+PC9zdmc+';
+  var INATIVIDADE_MIN = 30;
+  var LIMITE_MB = 10;
+  var EXTENSOES = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'jpg', 'jpeg', 'png', 'txt', 'csv'];
+  var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  var DIAS_LONGOS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var TIPOS = {
+    diaria: ['Diária', 'Todo dia útil'], semanal: ['Semanal', 'Um dia da semana'], mensal: ['Mensal', 'Um dia do mês'],
+    pontual: ['Pontual', 'Uma vez, com prazo'], demanda: ['Sob demanda', 'Registra cada execução']
+  };
+  var SITUACOES = { pendente: 'A fazer', andamento: 'Em andamento', concluida: 'Concluída' };
+
+  var estado = {
+    token: null, dados: null, aba: 'inicio', painel: null,
+    filtroPessoa: 'todos', filtroSituacao: 'abertas', mes: null, gerenciar: 'atividades', ultimaAcao: Date.now()
+  };
+
+  /* ======================= servidor ======================= */
+
+  /* Chama uma função do Codigo.gs. No Apps Script é o google.script.run; na
+     demonstração, o simulador que roda o mesmo Codigo.gs no navegador. */
+  function api(nome) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (ok, falha) {
+      if (window.google && google.script && google.script.run) {
+        var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { falha(e instanceof Error ? e : new Error(String(e && e.message || e))); });
+        r[nome].apply(r, args);
+      } else if (window.DemoAQS) {
+        window.DemoAQS.chamar(nome, args).then(ok, falha);
+      } else {
+        falha(new Error('Servidor indisponível.'));
+      }
+    }).catch(function (e) {
+      var msg = String(e && e.message || e).replace(/^Error:\s*/, '').replace(/^Exception:\s*/, '');
+      if (/^SESSAO:/.test(msg)) { sairLocal(msg.replace(/^SESSAO:\s*/, '')); }
+      else if (/^TROCAR_SENHA:/.test(msg)) { telaTrocarSenha(); }
+      throw new Error(msg.replace(/^(SESSAO|TROCAR_SENHA):\s*/, ''));
+    });
+  }
+
+  function guardar(token) {
+    estado.token = token;
+    try { if (token) { sessionStorage.setItem('aqs_token', token); } else { sessionStorage.removeItem('aqs_token'); } } catch (e) { /* sem armazenamento */ }
+  }
+
+  function recarregar(silencioso) {
+    return api('carregar', estado.token).then(function (d) {
+      estado.dados = d;
+      if (!estado.mes) { estado.mes = d.hoje.slice(0, 7); }
+      desenhar();
+      if (estado.painel && estado.painel.tipo === 'tarefa') { abrirTarefa(estado.painel.id, true); }
+    }).catch(function (e) { if (!silencioso) { torrada(e.message, 'erro'); } });
+  }
+
+  /* ======================= utilidades ======================= */
+
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function $(sel, raiz) { return (raiz || document).querySelector(sel); }
+  function torrada(msg, tipo) {
+    var t = document.createElement('div');
+    t.className = 'torrada' + (tipo ? ' torrada--' + tipo : '');
+    t.textContent = msg;
+    var caixa = $('#torradas');
+    caixa.appendChild(t);
+    /* No máximo dois de cada vez: o mais antigo sai. */
+    while (caixa.children.length > 2) { caixa.removeChild(caixa.firstChild); }
+    setTimeout(function () { t.remove(); }, tipo === 'erro' ? 6000 : 3500);
+  }
+  function icone(nome) {
+    var p = {
+      inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      equipe: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',
+      avisos: '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+      gerenciar: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+      sair: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      clipe: '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>',
+      balao: '<path d="M4 5h16v11H9l-5 4z"/>',
+      mais: '<path d="M12 5v14M5 12h14"/>',
+      seta: '<path d="M9 6l6 6-6 6"/>', volta: '<path d="M15 6l-6 6 6 6"/>'
+    }[nome] || '';
+    return '<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  }
+  function dataDe(d) { var p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function curta(d) { if (!d) { return ''; } var x = dataDe(d); return DIAS[x.getUTCDay()] + ', ' + d.slice(8, 10) + '/' + d.slice(5, 7); }
+  function dataBr(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function quandoBr(t) { return t ? dataBr(t.slice(0, 10)) + ' ' + t.slice(11, 16) : ''; }
+  function somar(d, n) { var x = dataDe(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function dias(a, b) { return Math.round((dataDe(b) - dataDe(a)) / 86400000); }
+  function nomeMes(m) { return MESES[+m.slice(5, 7) - 1] + ' de ' + m.slice(0, 4); }
+  function iniciais(nome) {
+    var p = String(nome || '?').replace(/^(\d+º\s*)?(Ten|Cap|Maj|Cel|TC|Sgt|Cb|Sd|Asp|Brig|SO|Ten-Cel)\.?\s+/i, '').split(/\s+/);
+    return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function tamanho(b) { return b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+
+  /* ======================= dados derivados ======================= */
+
+  function eu() { return estado.dados.usuario; }
+  function chefia() { return eu().papel === 'chefia'; }
+  function atividade(id) { return estado.dados.atividades.filter(function (a) { return a.id === id; })[0]; }
+  function usuario(id) { return estado.dados.usuarios.filter(function (u) { return u.id === id; })[0]; }
+  function responsaveis(t) { var a = atividade(t.atividade_id); return a ? a.responsaveis : []; }
+  function minha(t) { return responsaveis(t).indexOf(eu().id) >= 0; }
+  function posso(t) { return chefia() || minha(t); }
+  function feita(t) { return t.situacao === 'concluida'; }
+  function atrasada(t) { return !feita(t) && t.prazo && t.prazo < estado.dados.hoje; }
+  function nomesResp(t) {
+    return responsaveis(t).map(function (id) { var u = usuario(id); return u ? u.nome : ''; }).filter(Boolean).join(', ') || 'Sem responsável';
+  }
+  function tituloTarefa(t) { var a = atividade(t.atividade_id); return (a ? a.titulo : 'Tarefa') + (t.titulo ? ' — ' + t.titulo : ''); }
+
+  /* Tarefas que contam: de atividades ativas (as abertas de uma atividade
+     arquivada ninguém vai mais cumprir). */
+  function tarefasVivas() {
+    return estado.dados.tarefas.filter(function (t) {
+      var a = atividade(t.atividade_id);
+      return a && (a.ativa || feita(t));
+    });
+  }
+
+  function regraTexto(a) {
+    if (a.tipo === 'diaria') { return 'Todo dia útil'; }
+    if (a.tipo === 'semanal') { return 'Toda ' + DIAS_LONGOS[a.dia % 7]; }
+    if (a.tipo === 'mensal') { return a.dia >= 31 ? 'Último dia útil do mês' : 'Todo dia ' + ('0' + a.dia).slice(-2) + ' do mês'; }
+    if (a.tipo === 'pontual') { return a.prazo ? 'Uma vez — até ' + dataBr(a.prazo) : 'Uma vez — sem prazo'; }
+    return 'Sob demanda';
+  }
+
+  /* Progresso de um mês: concluídas ÷ (vencidas até hoje + concluídas). */
+  function progresso(lista, mes) {
+    var hoje = estado.dados.hoje;
+    var doMes = lista.filter(function (t) { return t.data_ref.slice(0, 7) === mes; });
+    var conta = doMes.filter(function (t) { return feita(t) || (t.prazo && t.prazo <= hoje); });
+    var concl = doMes.filter(feita).length;
+    return {
+      total: conta.length, concluidas: concl,
+      atrasadas: doMes.filter(atrasada).length,
+      pct: conta.length ? Math.round(100 * concl / conta.length) : null
+    };
+  }
+
+  function prazoSelo(t) {
+    var hoje = estado.dados.hoje;
+    if (feita(t)) { return '<span class="selo selo--verde">' + icone('check') + ' Concluída</span>'; }
+    if (!t.prazo) { return '<span class="selo selo--cinza">Sem prazo</span>'; }
+    var n = dias(hoje, t.prazo);
+    if (n < 0) { return '<span class="selo selo--vermelho">Atrasada ' + (-n === 1 ? 'há 1 dia' : 'há ' + (-n) + ' dias') + '</span>'; }
+    if (n === 0) { return '<span class="selo selo--ambar">Hoje</span>'; }
+    if (n === 1) { return '<span class="selo selo--azul">Amanhã</span>'; }
+    return '<span class="selo selo--azul">' + esc(curta(t.prazo)) + '</span>';
+  }
+
+  function tarefaHtml(t, opcoes) {
+    opcoes = opcoes || {};
+    var cls = 'tarefa' + (feita(t) ? ' tarefa--feita' : atrasada(t) ? ' tarefa--atrasada' : t.prazo === estado.dados.hoje ? ' tarefa--hoje' : '');
+    var extra = [];
+    if (t.situacao === 'andamento') { extra.push('<span class="selo selo--azul">Em andamento</span>'); }
+    if (opcoes.mais) { extra.push('<span class="selo selo--vermelho">+' + opcoes.mais + ' dia(s) anterior(es)</span>'); }
+    if (opcoes.comResp) { extra.push('<span>' + esc(nomesResp(t)) + '</span>'); }
+    if (t.evidencias) { extra.push('<span>' + icone('clipe') + ' ' + t.evidencias + '</span>'); }
+    if (t.comentarios) { extra.push('<span>' + icone('balao') + ' ' + t.comentarios + '</span>'); }
+    return '<div class="' + cls + '" data-acao="abrir-tarefa" data-id="' + esc(t.id) + '" role="button" tabindex="0">' +
+      '<button class="marcar' + (feita(t) ? ' marcar--feito' : '') + '" data-acao="marcar" data-id="' + esc(t.id) + '" ' +
+        (posso(t) ? '' : 'disabled ') + 'title="' + (feita(t) ? 'Reabrir' : 'Concluir') + '" aria-label="' + (feita(t) ? 'Reabrir' : 'Concluir') + '">' + icone('check') + '</button>' +
+      '<div class="tarefa__corpo"><div class="tarefa__titulo">' + esc(tituloTarefa(t)) + '</div>' +
+      '<div class="tarefa__sub">' + prazoSelo(t) + extra.join('') + '</div></div>' +
+      '<span class="suave">' + icone('seta') + '</span></div>';
+  }
+
+  /* ======================= telas ======================= */
+
+  function desenhar() {
+    if (!estado.dados) { return; }
+    var d = estado.dados;
+    var pendentesAviso = d.avisos.filter(function (a) { return !a.ciente_em; }).length;
+    var abas = [['inicio', 'Início'], ['equipe', 'Equipe'], ['avisos', 'Avisos']];
+    if (chefia()) { abas.push(['gerenciar', 'Gerenciar']); }
+    if (!abas.some(function (a) { return a[0] === estado.aba; })) { estado.aba = 'inicio'; }
+    var botaoAba = function (a, classe) {
+      var cont = a[0] === 'avisos' && pendentesAviso ? '<span class="contador">' + pendentesAviso + '</span>' : '';
+      return '<button class="' + classe + (estado.aba === a[0] ? (classe === 'aba' ? ' aba--ativa' : ' ativa') : '') + '" data-acao="aba" data-aba="' + a[0] + '">' +
+        icone(a[0]) + '<span>' + a[1] + '</span>' + cont + '</button>';
+    };
+    var html = (window.DemoAQS ? '<div class="faixa-demo">DEMONSTRAÇÃO · dados fictícios <button data-acao="demo-reiniciar">Reiniciar</button></div>' : '') +
+      '<header class="topo"><div class="topo__barra">' +
+        '<img class="topo__brasao" src="' + BRASAO + '" alt="Brasão do HABE">' +
+        '<div class="topo__titulo"><strong>HABE · AQS e NSP</strong><span>Gestão de Atividades</span></div>' +
+        '<div class="topo__usuario"><span>' + esc(eu().nome) + '</span><span class="avatar" title="' + esc(eu().nome) + '">' + esc(iniciais(eu().nome)) + '</span>' +
+        '<button class="botao-topo" data-acao="sair" title="Sair" aria-label="Sair">' + icone('sair') + '</button></div>' +
+      '</div><nav class="abas" aria-label="Seções">' + abas.map(function (a) { return botaoAba(a, 'aba'); }).join('') + '</nav></header>' +
+      '<main class="conteudo" id="conteudo">' + ({ inicio: telaInicio, equipe: telaEquipe, avisos: telaAvisos, gerenciar: telaGerenciar }[estado.aba])() + '</main>' +
+      '<nav class="barra-baixo" aria-label="Seções">' + abas.map(function (a) { return botaoAba(a, ''); }).join('') + '</nav>';
+    var rolagem = window.scrollY;
+    $('#app').innerHTML = html;
+    window.scrollTo(0, rolagem);
+    larguras();
+  }
+
+  function larguras() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-largura]'), function (el) { el.style.width = el.getAttribute('data-largura') + '%'; });
+  }
+
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function resumoDoDia(atrasadas, hoje) {
+    if (!atrasadas && !hoje) { return 'Tudo em dia por aqui. ✈'; }
+    var partes = [];
+    if (hoje) { partes.push(plural(hoje, 'tarefa para hoje', 'tarefas para hoje')); }
+    if (atrasadas) { partes.push(plural(atrasadas, 'atrasada', 'atrasadas')); }
+    return 'Você tem ' + partes.join(' e ') + '.';
+  }
+
+  function telaInicio() {
+    var d = estado.dados, hoje = d.hoje;
+    var hora = new Date().getHours();
+    var ola = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+    var x = dataDe(hoje);
+    var minhas = tarefasVivas().filter(minha);
+    var abertas = minhas.filter(function (t) { return !feita(t); });
+
+    /* Atrasadas: uma linha por atividade (a diária não vira uma pilha). */
+    var porAtividade = {};
+    abertas.filter(atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; }).forEach(function (t) {
+      (porAtividade[t.atividade_id] = porAtividade[t.atividade_id] || []).push(t);
+    });
+    var atrasadasHtml = Object.keys(porAtividade).map(function (k) {
+      var lista = porAtividade[k];
+      return tarefaHtml(lista[0], { mais: lista.length - 1 });
+    });
+    var deHoje = abertas.filter(function (t) { return t.prazo === hoje; });
+    var proximas = abertas.filter(function (t) { return t.prazo > hoje && t.prazo <= somar(hoje, 7); })
+      .sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; });
+    var semPrazo = abertas.filter(function (t) { return !t.prazo; });
+    var feitasHoje = minhas.filter(function (t) { return feita(t) && String(t.concluida_em).slice(0, 10) === hoje; });
+    var p = progresso(minhas, hoje.slice(0, 7));
+    var demandas = d.atividades.filter(function (a) { return a.ativa && a.tipo === 'demanda' && (a.responsaveis.indexOf(eu().id) >= 0 || chefia()); });
+    var avisos = d.avisos.filter(function (a) { return !a.ciente_em; });
+
+    var secao = function (titulo, itens, vazio) {
+      return '<div class="titulo-secao">' + titulo + '</div>' +
+        (itens.length ? '<div class="lista">' + itens.join('') + '</div>' : (vazio ? '<div class="cartao vazio">' + vazio + '</div>' : ''));
+    };
+    var nada = !atrasadasHtml.length && !deHoje.length && !proximas.length;
+
+    return '<section class="cartao saudacao"><small>' + DIAS_LONGOS[x.getUTCDay()] + ', ' + (+hoje.slice(8, 10)) + ' de ' + MESES[x.getUTCMonth()] + '</small>' +
+      '<h1>' + ola + ', ' + esc(eu().nome) + '</h1>' +
+      '<p>' + resumoDoDia(abertas.filter(atrasada).length, deHoje.length) + '</p></section>' +
+      (avisos.length ? '<div class="titulo-secao">' + icone('avisos') + ' Avisos da chefia</div>' + avisos.map(avisoHtml).join('') : '') +
+      '<div class="numeros">' +
+        '<div class="numero numero--vermelho"><span>Atrasadas</span><b>' + abertas.filter(atrasada).length + '</b></div>' +
+        '<div class="numero numero--ambar"><span>Para hoje</span><b>' + deHoje.length + '</b></div>' +
+        '<div class="numero numero--verde"><span>Concluídas no mês</span><b>' + p.concluidas + '</b></div>' +
+        '<div class="numero"><span>Cumprimento</span><b>' + (p.pct === null ? '—' : p.pct + '%') + '</b></div>' +
+      '</div>' +
+      (nada && !feitasHoje.length ? '<div class="cartao vazio"><b>Nenhuma tarefa pendente com prazo próximo.</b>Bom trabalho!</div>' : '') +
+      (atrasadasHtml.length ? secao('Atrasadas', atrasadasHtml) : '') +
+      (deHoje.length ? secao('Para hoje', deHoje.map(function (t) { return tarefaHtml(t); })) : '') +
+      (proximas.length ? secao('Próximos 7 dias', proximas.map(function (t) { return tarefaHtml(t); })) : '') +
+      (semPrazo.length ? secao('Sem prazo definido', semPrazo.map(function (t) { return tarefaHtml(t); })) : '') +
+      (feitasHoje.length ? secao('Concluídas hoje', feitasHoje.map(function (t) { return tarefaHtml(t); })) : '') +
+      (demandas.length ? '<div class="titulo-secao">Sob demanda</div><div class="cartao">' + demandas.map(function (a) {
+        return '<div class="linha-item"><div class="linha-item__corpo"><b>' + esc(a.titulo) + '</b><div class="pequeno suave">Registre cada execução (ex.: um incidente analisado, um treinamento dado).</div></div>' +
+          '<button class="botao botao--peq botao--sec" data-acao="registrar" data-id="' + esc(a.id) + '">' + icone('mais') + ' Registrar</button></div>';
+      }).join('') + '</div>' : '');
+  }
+
+  function telaEquipe() {
+    var d = estado.dados, mes = estado.mes, hoje = d.hoje;
+    var lista = tarefasVivas().filter(function (t) { return t.data_ref.slice(0, 7) === mes || (!feita(t) && t.prazo && t.prazo < mes + '-01'); });
+    var pessoas = d.usuarios.filter(function (u) {
+      return u.ativo && d.atividades.some(function (a) { return a.ativa && a.responsaveis.indexOf(u.id) >= 0; });
+    });
+    var barras = pessoas.map(function (u) {
+      var p = progresso(tarefasVivas().filter(function (t) { return responsaveis(t).indexOf(u.id) >= 0; }), mes);
+      var pct = p.pct === null ? 0 : p.pct;
+      var cls = pct >= 80 ? '' : pct >= 50 ? ' trilho__cheio--medio' : ' trilho__cheio--baixo';
+      return '<div class="pessoa"><span class="pessoa__nome">' + esc(u.nome) + '</span>' +
+        '<div class="trilho" role="img" aria-label="' + pct + '% de cumprimento"><div class="trilho__cheio' + cls + '" data-largura="' + pct + '"></div></div>' +
+        '<span class="pessoa__valor">' + (p.pct === null ? '—' : p.concluidas + ' de ' + p.total + ' · ' + p.pct + '%') +
+        (p.atrasadas ? ' <span class="selo selo--vermelho">' + p.atrasadas + ' atras.</span>' : '') + '</span></div>';
+    });
+    if (estado.filtroPessoa !== 'todos') {
+      lista = lista.filter(function (t) { return responsaveis(t).indexOf(estado.filtroPessoa) >= 0; });
+    }
+    lista = lista.filter({
+      abertas: function (t) { return !feita(t); }, atrasadas: atrasada, concluidas: feita, todas: function () { return true; }
+    }[estado.filtroSituacao]);
+    lista.sort(function (a, b) { return (a.prazo || '9999') < (b.prazo || '9999') ? -1 : 1; });
+    var chips = [['abertas', 'A fazer'], ['atrasadas', 'Atrasadas'], ['concluidas', 'Concluídas'], ['todas', 'Todas']].map(function (c) {
+      return '<button class="chip' + (estado.filtroSituacao === c[0] ? ' chip--ativo' : '') + '" data-acao="filtro-situacao" data-valor="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
+    var mesAtual = hoje.slice(0, 7);
+    return '<section class="cartao"><div class="cartao__topo"><h2>Progresso do mês</h2>' +
+      '<div class="mes"><button class="botao botao--sec botao--peq" data-acao="mes" data-passo="-1" aria-label="Mês anterior">' + icone('volta') + '</button>' +
+      '<strong>' + nomeMes(mes) + '</strong>' +
+      '<button class="botao botao--sec botao--peq" data-acao="mes" data-passo="1" aria-label="Próximo mês" ' + (mes >= mesAtual ? 'disabled' : '') + '>' + icone('seta') + '</button></div></div>' +
+      (barras.length ? barras.join('') : '<p class="suave">Ninguém com atividades atribuídas.</p>') +
+      '<p class="pequeno suave" style="margin:.5rem 0 0">Cumprimento = concluídas ÷ tarefas já vencidas no mês (concluir antes do prazo também conta).</p></section>' +
+      '<section class="cartao"><div class="cartao__topo"><h2>Tarefas da equipe</h2>' +
+      '<select data-acao="filtro-pessoa" aria-label="Filtrar por pessoa" style="max-width:220px"><option value="todos">Todas as pessoas</option>' +
+      pessoas.map(function (u) { return '<option value="' + esc(u.id) + '"' + (estado.filtroPessoa === u.id ? ' selected' : '') + '>' + esc(u.nome) + '</option>'; }).join('') +
+      '</select></div><div class="chips" style="margin-bottom:.8rem">' + chips + '</div>' +
+      (lista.length ? '<div class="lista">' + lista.map(function (t) { return tarefaHtml(t, { comResp: true }); }).join('') + '</div>'
+        : '<div class="vazio"><b>Nada por aqui.</b>Nenhuma tarefa com esse filtro em ' + nomeMes(mes) + '.</div>') + '</section>';
+  }
+
+  function avisoHtml(a) {
+    var d = estado.dados;
+    var acompanhamento = '';
+    if (chefia()) {
+      var ativos = d.usuarios.filter(function (u) { return u.ativo && u.tem_acesso && u.id !== a.criado_por; });
+      var cientes = a.ciencias.map(function (c) { return c.usuario_id; });
+      var faltam = ativos.filter(function (u) { return cientes.indexOf(u.id) < 0; });
+      acompanhamento = '<p class="pequeno suave" style="margin:.4rem 0 0">Ciente: ' + (ativos.length - faltam.length) + ' de ' + ativos.length +
+        (faltam.length ? ' · Falta: ' + esc(faltam.map(function (u) { return u.nome; }).join(', ')) : ' · todos leram ✓') + '</p>';
+    }
+    var autor = usuario(a.criado_por);
+    return '<article class="cartao aviso' + (a.urgente ? ' aviso--urgente' : '') + '">' +
+      '<div class="cartao__topo" style="margin-bottom:0"><h3>' + (a.urgente ? '<span class="selo selo--vermelho">Urgente</span> ' : '') + esc(a.titulo) + '</h3>' +
+      (a.prazo ? '<span class="selo selo--ambar">Prazo ' + esc(dataBr(a.prazo)) + '</span>' : '') + '</div>' +
+      (a.mensagem ? '<p>' + esc(a.mensagem) + '</p>' : '<p></p>') +
+      '<div class="acoes">' + (a.ciente_em ? '<span class="selo selo--verde">' + icone('check') + ' Ciente em ' + esc(quandoBr(a.ciente_em)) + '</span>'
+        : '<button class="botao botao--peq" data-acao="ciente" data-id="' + esc(a.id) + '">' + icone('check') + ' Ciente</button>') +
+      '<span class="pequeno suave">' + esc(autor ? autor.nome : 'Chefia') + ' · ' + esc(quandoBr(a.criado_em)) + '</span>' +
+      (chefia() ? '<span style="flex:1"></span><button class="botao botao--sec botao--peq" data-acao="editar-aviso" data-id="' + esc(a.id) + '">Editar</button>' +
+        '<button class="botao botao--perigo botao--peq" data-acao="encerrar-aviso" data-id="' + esc(a.id) + '">Encerrar</button>' : '') +
+      '</div>' + acompanhamento + '</article>';
+  }
+
+  function telaAvisos() {
+    var avisos = estado.dados.avisos;
+    return '<div class="cartao__topo"><h2>Avisos</h2>' +
+      (chefia() ? '<button class="botao botao--ouro" data-acao="novo-aviso">' + icone('mais') + ' Novo aviso</button>' : '') + '</div>' +
+      (avisos.length ? avisos.map(avisoHtml).join('') : '<div class="cartao vazio"><b>Nenhum aviso no momento.</b>Os recados da chefia aparecem aqui e no Início.</div>');
+  }
+
+  function telaGerenciar() {
+    var d = estado.dados;
+    var seg = '<div class="segmentos" style="margin-bottom:1rem">' +
+      '<button class="segmento' + (estado.gerenciar === 'atividades' ? ' segmento--ativo' : '') + '" data-acao="gerenciar" data-valor="atividades">Atividades</button>' +
+      '<button class="segmento' + (estado.gerenciar === 'pessoas' ? ' segmento--ativo' : '') + '" data-acao="gerenciar" data-valor="pessoas">Pessoas</button></div>';
+    if (estado.gerenciar === 'pessoas') {
+      return seg + '<div class="cartao"><div class="cartao__topo"><h2>Pessoas e acessos</h2><button class="botao botao--ouro" data-acao="nova-pessoa">' + icone('mais') + ' Nova pessoa</button></div>' +
+        d.usuarios.map(function (u) {
+          var acesso = !u.ativo ? '<span class="selo selo--cinza">Desativado</span>' : !u.tem_acesso ? '<span class="selo selo--ambar">Sem acesso</span>'
+            : u.aguardando_troca ? '<span class="selo selo--azul">Senha provisória</span>' : '<span class="selo selo--verde">Com acesso</span>';
+          return '<div class="linha-item"><span class="avatar">' + esc(iniciais(u.nome)) + '</span><div class="linha-item__corpo"><b>' + esc(u.nome) + '</b>' +
+            '<div class="pequeno suave">' + esc(u.email || 'sem e-mail') + '</div>' +
+            '<div class="chips" style="margin-top:.25rem">' + (u.papel === 'chefia' ? '<span class="selo selo--dourado">Chefia</span>' : '') + acesso + '</div></div>' +
+            '<button class="botao botao--sec botao--peq" data-acao="editar-pessoa" data-id="' + esc(u.id) + '">Editar</button></div>';
+        }).join('') +
+        '<p class="pequeno suave" style="margin:.8rem 0 0">Quem não tem acesso: cadastre o e-mail e salve — a senha provisória aparece na tela.</p></div>';
+    }
+    var ats = d.atividades.slice().sort(function (a, b) { return (b.ativa - a.ativa) || (a.ordem - b.ordem); });
+    return seg + '<div class="cartao"><div class="cartao__topo"><h2>Atividades</h2><button class="botao botao--ouro" data-acao="nova-atividade">' + icone('mais') + ' Nova atividade</button></div>' +
+      ats.map(function (a) {
+        return '<div class="linha-item"><div class="linha-item__corpo"><b>' + esc(a.titulo) + '</b>' + (a.ativa ? '' : ' <span class="selo selo--cinza">Arquivada</span>') +
+          '<div class="pequeno suave">' + esc(regraTexto(a)) + ' · ' + esc(a.responsaveis.map(function (id) { var u = usuario(id); return u ? u.nome : ''; }).filter(Boolean).join(', ') || 'sem responsável') + '</div></div>' +
+          '<button class="botao botao--sec botao--peq" data-acao="editar-atividade" data-id="' + esc(a.id) + '">Editar</button></div>';
+      }).join('') + '</div>';
+  }
+
+  /* ======================= painel ======================= */
+
+  function abrirPainel(titulo, corpo, tipo, id) {
+    estado.painel = { tipo: tipo, id: id };
+    $('#painel').innerHTML = '<div class="fundo-painel" data-acao="fechar-fundo"><div class="painel" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '">' +
+      '<div class="painel__topo"><h2>' + esc(titulo) + '</h2><button class="fechar" data-acao="fechar" aria-label="Fechar">×</button></div>' +
+      '<div class="painel__corpo">' + corpo + '</div></div></div>';
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharPainel() {
+    estado.painel = null;
+    $('#painel').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  function abrirTarefa(id, manterRascunho) {
+    var t = estado.dados.tarefas.filter(function (x) { return x.id === id; })[0];
+    if (!t) { fecharPainel(); return; }
+    var rascunho = manterRascunho && $('#novoComentario') ? $('#novoComentario').value : '';
+    var obs = manterRascunho && $('#observacao') ? $('#observacao').value : null;
+    var a = atividade(t.atividade_id) || {};
+    var pode = posso(t);
+    var corpo = '<dl class="dados"><dt>Responsável</dt><dd>' + esc(nomesResp(t)) + '</dd>' +
+      '<dt>Prazo</dt><dd>' + (t.prazo ? esc(dataBr(t.prazo)) + ' ' + prazoSelo(t) : 'Sem prazo') + '</dd>' +
+      '<dt>Regra</dt><dd>' + esc(regraTexto(a)) + '</dd>' +
+      (feita(t) ? '<dt>Concluída</dt><dd>' + esc(quandoBr(t.concluida_em)) + (usuario(t.concluida_por) ? ' por ' + esc(usuario(t.concluida_por).nome) : '') + '</dd>' : '') +
+      '</dl>' + (a.descricao ? '<div class="descricao">' + esc(a.descricao) + '</div>' : '') +
+      '<section style="margin-top:1rem"><div class="rotulo">Situação</div><div class="segmentos">' +
+      Object.keys(SITUACOES).map(function (s) {
+        return '<button class="segmento segmento--' + s + (t.situacao === s ? ' segmento--ativo' : '') + '" data-acao="situacao" data-valor="' + s + '" data-id="' + esc(t.id) + '"' + (pode ? '' : ' disabled') + '>' + SITUACOES[s] + '</button>';
+      }).join('') + '</div>' + (pode ? '' : '<p class="pequeno suave">Só os responsáveis e a chefia alteram esta tarefa.</p>') + '</section>' +
+      '<section><div class="rotulo">Observação</div><textarea id="observacao" maxlength="5000" ' + (pode ? '' : 'disabled ') + 'placeholder="Anotações sobre a execução…">' + esc(obs !== null ? obs : t.observacao) + '</textarea>' +
+      (pode ? '<div class="acoes" style="margin-top:.4rem"><button class="botao botao--sec botao--peq" data-acao="salvar-obs" data-id="' + esc(t.id) + '">Salvar observação</button></div>' : '') + '</section>' +
+      '<section><div class="rotulo">' + icone('clipe') + ' Evidências</div>' +
+      (pode ? '<div class="alerta-lgpd">⚠ Não anexe documentos com nome ou identificação de pacientes (LGPD). Use relatórios consolidados ou dados anonimizados.</div>' +
+        '<input type="file" id="arquivos" class="so-leitor" multiple accept=".' + EXTENSOES.join(',.') + '">' +
+        '<button class="botao botao--sec botao--bloco" data-acao="escolher-arquivo">' + icone('clipe') + ' Anexar arquivo (PDF, Word, PowerPoint, Excel, foto)</button>' : '') +
+      '<div id="listaArquivos" style="margin-top:.6rem"><div class="carregando" style="padding:1rem"><span class="girando"></span></div></div></section>' +
+      '<section><div class="rotulo">' + icone('balao') + ' Comentários</div><div id="listaComentarios"></div>' +
+      '<textarea id="novoComentario" maxlength="2000" placeholder="Escreva um comentário para a equipe…">' + esc(rascunho) + '</textarea>' +
+      '<div class="acoes" style="margin-top:.4rem"><button class="botao botao--peq" data-acao="comentar" data-id="' + esc(t.id) + '">Enviar comentário</button></div></section>';
+    if (!(estado.painel && estado.painel.tipo === 'tarefa' && estado.painel.id === id && manterRascunho)) {
+      abrirPainel(tituloTarefa(t), corpo, 'tarefa', id);
+    } else {
+      $('.painel__corpo').innerHTML = corpo;
+    }
+    api('detalheTarefa', estado.token, id).then(function (det) {
+      if (!estado.painel || estado.painel.id !== id) { return; }
+      $('#listaArquivos').innerHTML = det.evidencias.length ? det.evidencias.map(function (e) {
+        var autor = usuario(e.enviado_por);
+        var podeExcluir = chefia() || e.enviado_por === eu().id;
+        return '<div class="arquivo"><span>' + icone('clipe') + '</span><div class="arquivo__nome">' + esc(e.nome) +
+          '<small>' + esc(tamanho(e.tamanho)) + ' · ' + esc(autor ? autor.nome : '') + ' · ' + esc(quandoBr(e.enviado_em)) + '</small></div>' +
+          '<button class="botao botao--sec botao--peq" data-acao="baixar" data-id="' + esc(e.id) + '">Abrir</button>' +
+          (podeExcluir ? '<button class="botao botao--perigo botao--peq" data-acao="excluir-arquivo" data-id="' + esc(e.id) + '" aria-label="Excluir arquivo">×</button>' : '') + '</div>';
+      }).join('') : '<p class="pequeno suave">Nenhum arquivo anexado.</p>';
+      $('#listaComentarios').innerHTML = det.comentarios.map(function (c) {
+        var podeApagar = chefia() || c.autor_id === eu().id;
+        return '<div class="comentario' + (c.autor_papel === 'chefia' ? ' comentario--chefia' : '') + '"><header><b>' + esc(c.autor_nome) + '</b>' +
+          (c.autor_papel === 'chefia' ? '<span class="selo selo--dourado">CHEFIA</span>' : '') + '<span class="suave">' + esc(quandoBr(c.criado_em)) + '</span>' +
+          (podeApagar ? '<span style="flex:1"></span><button class="fechar" style="width:28px;height:28px;font-size:1rem" data-acao="apagar-comentario" data-id="' + esc(c.id) + '" aria-label="Apagar comentário">×</button>' : '') +
+          '</header><p>' + esc(c.texto) + '</p></div>';
+      }).join('') || '<p class="pequeno suave">Nenhum comentário ainda.</p>';
+    }).catch(function (e) { torrada(e.message, 'erro'); });
+  }
+
+  function formAviso(id) {
+    var a = id ? estado.dados.avisos.filter(function (x) { return x.id === id; })[0] : {};
+    abrirPainel(id ? 'Editar aviso' : 'Novo aviso',
+      '<form data-form="aviso" data-id="' + esc(id || '') + '">' +
+      '<div class="campo"><label for="avTitulo">Título</label><input type="text" id="avTitulo" name="titulo" maxlength="150" required value="' + esc(a.titulo) + '"></div>' +
+      '<div class="campo"><label for="avMensagem">Mensagem</label><textarea id="avMensagem" name="mensagem" maxlength="3000">' + esc(a.mensagem) + '</textarea></div>' +
+      '<div class="campo"><label class="chip" style="display:inline-flex"><input type="checkbox" name="urgente"' + (a.urgente ? ' checked' : '') + '> Urgente (aparece em vermelho, no topo)</label></div>' +
+      '<div class="campo"><label for="avPrazo">Prazo (opcional)</label><input type="date" id="avPrazo" name="prazo" value="' + esc(a.prazo) + '"></div>' +
+      '<div class="erro" id="erroForm"></div><button class="botao botao--bloco" type="submit">' + (id ? 'Salvar' : 'Publicar aviso') + '</button></form>', 'form');
+  }
+
+  function formAtividade(id) {
+    var d = estado.dados;
+    var a = id ? atividade(id) : { tipo: 'mensal', dia: 5, responsaveis: [], ativa: true };
+    var pessoas = d.usuarios.filter(function (u) { return u.ativo || a.responsaveis.indexOf(u.id) >= 0; });
+    abrirPainel(id ? 'Editar atividade' : 'Nova atividade',
+      '<form data-form="atividade" data-id="' + esc(id || '') + '">' +
+      '<div class="campo"><label for="atTitulo">Título</label><input type="text" id="atTitulo" name="titulo" maxlength="200" required value="' + esc(a.titulo) + '"></div>' +
+      '<div class="campo"><label for="atDescricao">Detalhamento</label><textarea id="atDescricao" name="descricao" maxlength="3000">' + esc(a.descricao) + '</textarea></div>' +
+      '<div class="campo"><span class="rotulo">Tipo</span><div class="opcoes">' + Object.keys(TIPOS).map(function (k) {
+        return '<button type="button" class="opcao' + (a.tipo === k ? ' opcao--ativa' : '') + '" data-acao="tipo" data-valor="' + k + '"><b>' + TIPOS[k][0] + '</b><span>' + TIPOS[k][1] + '</span></button>';
+      }).join('') + '</div><input type="hidden" name="tipo" value="' + esc(a.tipo) + '"></div>' +
+      '<div class="campo" data-so="semanal"><label for="atSemana">Dia da semana</label><select id="atSemana" name="diaSemana">' +
+        [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (a.tipo === 'semanal' && a.dia === n || (a.tipo !== 'semanal' && n === 5) ? ' selected' : '') + '>' + DIAS_LONGOS[n] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="campo" data-so="mensal"><label for="atMes">Dia do mês</label><select id="atMes" name="diaMes">' +
+        Array.from({ length: 30 }, function (_, i) { return i + 1; }).map(function (n) { return '<option value="' + n + '"' + (a.tipo === 'mensal' && a.dia === n ? ' selected' : '') + '>Dia ' + ('0' + n).slice(-2) + '</option>'; }).join('') +
+        '<option value="31"' + (a.tipo === 'mensal' && a.dia >= 31 ? ' selected' : '') + '>Último dia do mês</option></select></div>' +
+      '<div class="campo" data-so="pontual"><label for="atPrazo">Prazo</label><input type="date" id="atPrazo" name="prazo" value="' + esc(a.prazo) + '"><small>Deixe em branco se ainda não houver prazo.</small></div>' +
+      '<p class="pequeno suave" data-so="semanal mensal">Se o prazo cair em fim de semana ou feriado, ele é antecipado para o dia útil anterior.</p>' +
+      '<div class="campo"><span class="rotulo">Responsáveis</span><div class="chips">' + pessoas.map(function (u) {
+        return '<label class="chip"><input type="checkbox" name="responsaveis" value="' + esc(u.id) + '"' + (a.responsaveis.indexOf(u.id) >= 0 ? ' checked' : '') + '> ' + esc(u.nome) + '</label>';
+      }).join('') + '</div></div>' +
+      (id ? '<div class="campo"><label class="chip" style="display:inline-flex"><input type="checkbox" name="ativa"' + (a.ativa ? ' checked' : '') + '> Atividade ativa (desmarque para arquivar)</label></div>' : '') +
+      '<div class="erro" id="erroForm"></div><button class="botao botao--bloco" type="submit">' + (id ? 'Salvar alterações' : 'Criar atividade') + '</button></form>', 'form');
+    mostrarCamposTipo();
+  }
+
+  function mostrarCamposTipo() {
+    var tipo = $('[name=tipo]') ? $('[name=tipo]').value : '';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-so]'), function (el) {
+      el.classList.toggle('oculto', el.getAttribute('data-so').split(' ').indexOf(tipo) < 0);
+    });
+  }
+
+  function formPessoa(id) {
+    var u = id ? usuario(id) : { papel: 'adjunto', ativo: true };
+    var proprio = id === eu().id;
+    abrirPainel(id ? 'Editar pessoa' : 'Nova pessoa',
+      '<form data-form="pessoa" data-id="' + esc(id || '') + '">' +
+      '<div class="campo"><label for="peNome">Posto e nome de guerra</label><input type="text" id="peNome" name="nome" maxlength="80" required placeholder="Ex.: Ten Silva" value="' + esc(u.nome) + '"></div>' +
+      '<div class="campo"><label for="peEmail">E-mail (é o login)</label><input type="email" id="peEmail" name="email" maxlength="120" value="' + esc(u.email) + '"' + (proprio ? ' disabled' : '') + '>' +
+        '<small>Sem e-mail, a pessoa aparece como responsável mas não entra no app.</small></div>' +
+      '<div class="campo"><span class="rotulo">Papel</span><div class="segmentos">' +
+        '<button type="button" class="segmento' + (u.papel !== 'chefia' ? ' segmento--ativo' : '') + '" data-acao="papel" data-valor="adjunto"' + (proprio ? ' disabled' : '') + '>Adjunto</button>' +
+        '<button type="button" class="segmento' + (u.papel === 'chefia' ? ' segmento--ativo' : '') + '" data-acao="papel" data-valor="chefia"' + (proprio ? ' disabled' : '') + '>Chefia</button></div>' +
+        '<input type="hidden" name="papel" value="' + esc(u.papel) + '"><small>A chefia gerencia atividades, pessoas e avisos.</small></div>' +
+      (id ? '<div class="campo"><label class="chip" style="display:inline-flex"><input type="checkbox" name="ativo"' + (u.ativo ? ' checked' : '') + (proprio ? ' disabled' : '') + '> Ativo (desmarque para bloquear o acesso)</label></div>' : '') +
+      (proprio ? '<p class="pequeno suave">Para mudar o seu próprio papel, e-mail ou situação, peça a outra chefia.</p>' : '') +
+      '<div class="erro" id="erroForm"></div><button class="botao botao--bloco" type="submit">' + (id ? 'Salvar' : 'Cadastrar') + '</button>' +
+      (id && !proprio ? '<div class="acoes" style="margin-top:.8rem"><button type="button" class="botao botao--sec" data-acao="senha-provisoria" data-id="' + esc(id) + '">Gerar senha provisória</button>' +
+        '<button type="button" class="botao botao--perigo" data-acao="excluir-pessoa" data-id="' + esc(id) + '">Excluir pessoa</button></div>' : '') +
+      '</form>', 'form');
+  }
+
+  function mostrarSenha(nome, senha) {
+    abrirPainel('Senha provisória',
+      '<div class="senha-box">Senha provisória de <b>' + esc(nome) + '</b><code id="senhaGerada">' + esc(senha) + '</code>' +
+      '<button class="botao botao--ouro" data-acao="copiar-senha">Copiar</button></div>' +
+      '<p>Entregue pessoalmente (ou por mensagem privada). No primeiro acesso, a pessoa cria a própria senha.</p>' +
+      '<p class="pequeno suave">Esta senha não fica guardada em lugar nenhum e não aparecerá de novo.</p>' +
+      '<button class="botao botao--sec botao--bloco" data-acao="fechar">Pronto</button>', 'senha');
+  }
+
+  function formExecucao(atividadeId) {
+    var a = atividade(atividadeId);
+    abrirPainel('Registrar execução',
+      '<p class="suave" style="margin-top:0">' + esc(a.titulo) + '</p>' +
+      '<form data-form="execucao" data-id="' + esc(atividadeId) + '">' +
+      '<div class="campo"><label for="exTitulo">O que foi feito?</label><input type="text" id="exTitulo" name="titulo" maxlength="200" required placeholder="Ex.: Incidente 041 — queda no leito"></div>' +
+      '<div class="campo"><label for="exData">Data</label><input type="date" id="exData" name="data" value="' + esc(estado.dados.hoje) + '"></div>' +
+      '<div class="campo"><label for="exObs">Observação</label><textarea id="exObs" name="observacao" maxlength="5000"></textarea></div>' +
+      '<div class="campo"><span class="rotulo">Situação</span><div class="segmentos">' +
+        '<button type="button" class="segmento segmento--ativo" data-acao="exec-sit" data-valor="concluida">Já concluída</button>' +
+        '<button type="button" class="segmento" data-acao="exec-sit" data-valor="pendente">A fazer (a data vira prazo)</button></div>' +
+        '<input type="hidden" name="situacao" value="concluida"></div>' +
+      '<div class="erro" id="erroForm"></div><button class="botao botao--bloco" type="submit">Registrar</button></form>' +
+      '<p class="pequeno suave">Depois de registrar, abra a tarefa para anexar arquivos.</p>', 'form');
+  }
+
+  /* ======================= login ======================= */
+
+  function telaLogin(mensagem) {
+    fecharPainel();
+    var demo = window.DemoAQS ? window.DemoAQS.perfis() : [];
+    $('#app').innerHTML = (window.DemoAQS ? '<div class="faixa-demo">DEMONSTRAÇÃO — dados fictícios, nada é gravado</div>' : '') +
+      '<div class="tela-login"><div class="cartao-login"><div class="cartao-login__cabeca"><img src="' + BRASAO + '" alt="Brasão do HABE">' +
+      '<h1>HABE · AQS e NSP</h1><p>Ferramenta de Gestão de Atividades</p></div>' +
+      (demo.length ? '<div class="rotulo">Demonstração — entre como:</div><div class="demo-perfis">' + demo.map(function (p) {
+        return '<button data-acao="demo-entrar" data-email="' + esc(p.email) + '"><b>' + esc(p.nome) + '</b> <span class="suave">· ' + esc(p.papel === 'chefia' ? 'Chefia' : 'Adjunto') + '</span></button>';
+      }).join('') + '</div>' : '') +
+      '<form data-form="login"><div class="campo"><label for="loEmail">E-mail</label><input type="email" id="loEmail" name="email" autocomplete="username" required></div>' +
+      '<div class="campo"><label for="loSenha">Senha</label><input type="password" id="loSenha" name="senha" autocomplete="current-password" required></div>' +
+      '<div class="erro" id="erroForm">' + esc(mensagem || '') + '</div><button class="botao botao--bloco" type="submit">Entrar</button></form>' +
+      '<p class="rodape-login">Esqueceu a senha? Fale com a chefia do NSP.<br>Acesso restrito à equipe. As ações ficam registradas.</p></div></div>';
+  }
+
+  function telaTrocarSenha() {
+    fecharPainel();
+    $('#app').innerHTML = '<div class="tela-login"><div class="cartao-login"><div class="cartao-login__cabeca"><img src="' + BRASAO + '" alt="">' +
+      '<h1>Crie a sua senha</h1><p>A senha provisória vale só para o primeiro acesso.</p></div>' +
+      '<form data-form="trocar"><div class="campo"><label for="tsNova">Nova senha</label><input type="password" id="tsNova" name="nova" autocomplete="new-password" required><small>Pelo menos 8 caracteres, com letras e números.</small></div>' +
+      '<div class="campo"><label for="tsConf">Repita a nova senha</label><input type="password" id="tsConf" name="confirmar" autocomplete="new-password" required></div>' +
+      '<div class="erro" id="erroForm"></div><button class="botao botao--bloco" type="submit">Salvar e entrar</button></form></div></div>';
+  }
+
+  function entrarCom(email, senha) {
+    return api('entrar', email, senha).then(function (r) {
+      guardar(r.token);
+      estado.ultimaAcao = Date.now();
+      if (r.trocarSenha) { telaTrocarSenha(); return; }
+      $('#app').innerHTML = '<div class="carregando"><span class="girando"></span> Carregando…</div>';
+      return recarregar();
+    });
+  }
+
+  /* Ao sair, nada do usuário anterior fica para o próximo: dados, aba,
+     filtros — o próximo login começa sempre no Início. */
+  function sairLocal(mensagem) {
+    guardar(null);
+    estado.dados = null;
+    estado.mes = null;
+    estado.aba = 'inicio';
+    estado.filtroPessoa = 'todos';
+    estado.filtroSituacao = 'abertas';
+    estado.gerenciar = 'atividades';
+    telaLogin(mensagem);
+  }
+
+  /* ======================= ações ======================= */
+
+  function erroNoForm(msg) { var e = $('#erroForm'); if (e) { e.textContent = msg; } else { torrada(msg, 'erro'); } }
+
+  function ocupado(botao, sim) {
+    if (!botao) { return; }
+    botao.disabled = sim;
+    if (sim) { botao.setAttribute('data-texto', botao.innerHTML); botao.innerHTML = '<span class="girando" style="width:16px;height:16px;border-width:2px"></span>'; }
+    else if (botao.getAttribute('data-texto')) { botao.innerHTML = botao.getAttribute('data-texto'); }
+  }
+
+  function gravar(promessa, sucesso, botao) {
+    ocupado(botao, true);
+    return promessa.then(function (r) {
+      ocupado(botao, false);
+      if (sucesso) { torrada(sucesso, 'ok'); }
+      return recarregar().then(function () { return r; });
+    }).catch(function (e) { ocupado(botao, false); erroNoForm(e.message); throw e; });
+  }
+
+  function lerArquivo(arquivo) {
+    return new Promise(function (ok, falha) {
+      var ext = (arquivo.name.split('.').pop() || '').toLowerCase();
+      if (EXTENSOES.indexOf(ext) < 0) { return falha(new Error('"' + arquivo.name + '": tipo não aceito.')); }
+      var reduzir = /^image\/(jpeg|png)$/.test(arquivo.type) && arquivo.size > 1500000;
+      if (!reduzir && arquivo.size > LIMITE_MB * 1048576) { return falha(new Error('"' + arquivo.name + '" passa de ' + LIMITE_MB + ' MB.')); }
+      if (reduzir) {
+        /* Foto de celular: reduz para no máximo 2000 px, mantendo a leitura. */
+        var img = new Image(), url = URL.createObjectURL(arquivo);
+        img.onload = function () {
+          var k = Math.min(1, 2000 / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          ok({ nome: arquivo.name.replace(/\.[^.]+$/, '') + '.jpg', base64: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('Não foi possível ler a imagem.')); };
+        img.src = url;
+        return;
+      }
+      var leitor = new FileReader();
+      leitor.onload = function () { ok({ nome: arquivo.name, base64: String(leitor.result).split(',')[1] || '' }); };
+      leitor.onerror = function () { falha(new Error('Não foi possível ler "' + arquivo.name + '".')); };
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  function enviarArquivos(lista) {
+    var tarefaId = estado.painel && estado.painel.id;
+    var arquivos = Array.prototype.slice.call(lista);
+    if (!arquivos.length || !tarefaId) { return; }
+    torrada('Enviando ' + arquivos.length + ' arquivo(s)…');
+    arquivos.reduce(function (cadeia, arquivo) {
+      return cadeia.then(function () {
+        return lerArquivo(arquivo).then(function (dados) { return api('enviarEvidencia', estado.token, tarefaId, dados); })
+          .catch(function (e) { torrada(e.message, 'erro'); });
+      });
+    }, Promise.resolve()).then(function () { torrada('Arquivo(s) anexado(s).', 'ok'); return recarregar(); });
+  }
+
+  function baixar(id, botao) {
+    ocupado(botao, true);
+    api('baixarEvidencia', estado.token, id).then(function (r) {
+      ocupado(botao, false);
+      var bytes = atob(r.base64), arr = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) { arr[i] = bytes.charCodeAt(i); }
+      var url = URL.createObjectURL(new Blob([arr], { type: r.tipo_mime }));
+      var link = document.createElement('a');
+      link.href = url; link.download = r.nome; link.rel = 'noopener';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function (e) { ocupado(botao, false); torrada(e.message, 'erro'); });
+  }
+
+  function lerForm(form) {
+    var o = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) { return; }
+      if (el.type === 'checkbox') {
+        if (el.name === 'responsaveis') { (o.responsaveis = o.responsaveis || []).push.apply(o.responsaveis, el.checked ? [el.value] : []); }
+        else { o[el.name] = el.checked; }
+      } else { o[el.name] = el.value; }
+    });
+    return o;
+  }
+
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target, tipo = form.getAttribute('data-form'), id = form.getAttribute('data-id') || null;
+    if (!tipo) { return; }
+    ev.preventDefault();
+    var f = lerForm(form), botao = form.querySelector('[type=submit]');
+    erroNoForm('');
+    if (tipo === 'login') {
+      ocupado(botao, true);
+      entrarCom(f.email, f.senha).catch(function (e) { ocupado(botao, false); erroNoForm(e.message); });
+    } else if (tipo === 'trocar') {
+      if (f.nova.length < 8) { erroNoForm('A senha precisa ter ao menos 8 caracteres.'); return; }
+      if (!/[A-Za-zÀ-ÿ]/.test(f.nova) || !/[0-9]/.test(f.nova)) { erroNoForm('Use letras e números na senha.'); return; }
+      if (f.nova !== f.confirmar) { erroNoForm('As duas senhas não conferem.'); return; }
+      ocupado(botao, true);
+      api('trocarSenha', estado.token, f.nova).then(function () {
+        torrada('Senha criada. Bem-vindo(a)!', 'ok');
+        $('#app').innerHTML = '<div class="carregando"><span class="girando"></span> Carregando…</div>';
+        return recarregar();
+      }).catch(function (e) { ocupado(botao, false); erroNoForm(e.message); });
+    } else if (tipo === 'aviso') {
+      gravar(api('salvarAviso', estado.token, { id: id, titulo: f.titulo, mensagem: f.mensagem, urgente: !!f.urgente, prazo: f.prazo }),
+        id ? 'Aviso atualizado.' : 'Aviso publicado.', botao).then(fecharPainel, function () {});
+    } else if (tipo === 'atividade') {
+      var dados = { id: id, titulo: f.titulo, descricao: f.descricao, tipo: f.tipo, responsaveis: f.responsaveis || [],
+        dia: f.tipo === 'semanal' ? f.diaSemana : f.tipo === 'mensal' ? f.diaMes : '', prazo: f.tipo === 'pontual' ? f.prazo : '',
+        ativa: id ? !!f.ativa : true };
+      gravar(api('salvarAtividade', estado.token, dados), id ? 'Atividade salva.' : 'Atividade criada.', botao).then(fecharPainel, function () {});
+    } else if (tipo === 'pessoa') {
+      var p = { id: id, nome: f.nome, email: f.email === undefined ? (usuario(id) || {}).email : f.email, papel: f.papel, ativo: id ? f.ativo !== false : true };
+      if (id === eu().id) { p.email = eu().email; p.papel = 'chefia'; p.ativo = true; }
+      gravar(api('salvarUsuario', estado.token, p), 'Cadastro salvo.', botao).then(function (r) {
+        if (r && r.senha) { mostrarSenha(f.nome, r.senha); } else { fecharPainel(); }
+      }, function () {});
+    } else if (tipo === 'execucao') {
+      gravar(api('registrarExecucao', estado.token, id, { titulo: f.titulo, data: f.data, observacao: f.observacao, situacao: f.situacao }),
+        'Execução registrada.', botao).then(function (novoId) { abrirTarefa(novoId); }, function () {});
+    }
+  });
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-acao]');
+    if (!el) { return; }
+    var acao = el.getAttribute('data-acao'), id = el.getAttribute('data-id'), valor = el.getAttribute('data-valor');
+    if (acao === 'fechar-fundo' && ev.target !== el) { return; }
+    if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') { ev.preventDefault(); }
+    estado.ultimaAcao = Date.now();
+
+    switch (acao) {
+      case 'aba': estado.aba = el.getAttribute('data-aba'); window.scrollTo(0, 0); desenhar(); break;
+      case 'sair': api('sair', estado.token).catch(function () {}); sairLocal(''); break;
+      case 'demo-entrar': entrarCom(el.getAttribute('data-email'), window.DemoAQS.senha).catch(function (e) { erroNoForm(e.message); }); break;
+      case 'demo-reiniciar': window.DemoAQS.reiniciar(); break;
+      case 'abrir-tarefa': abrirTarefa(id); break;
+      case 'marcar':
+        ev.stopPropagation();
+        var t = estado.dados.tarefas.filter(function (x) { return x.id === id; })[0];
+        gravar(api('atualizarTarefa', estado.token, id, { situacao: feita(t) ? 'pendente' : 'concluida' }),
+          feita(t) ? 'Tarefa reaberta.' : 'Concluída! ✓', el).catch(function (e) { torrada(e.message, 'erro'); });
+        break;
+      case 'situacao':
+        gravar(api('atualizarTarefa', estado.token, id, { situacao: valor }), 'Situação atualizada.', el).catch(function () {});
+        break;
+      case 'salvar-obs':
+        gravar(api('atualizarTarefa', estado.token, id, { observacao: $('#observacao').value }), 'Observação salva.', el).catch(function () {});
+        break;
+      case 'comentar':
+        var texto = $('#novoComentario').value.trim();
+        if (!texto) { torrada('Escreva o comentário.', 'erro'); break; }
+        gravar(api('comentar', estado.token, id, texto), 'Comentário enviado.', el).then(function () {
+          if ($('#novoComentario')) { $('#novoComentario').value = ''; }
+          abrirTarefa(id, true);
+        }, function () {});
+        break;
+      case 'apagar-comentario':
+        if (confirm('Apagar este comentário?')) { gravar(api('excluirComentario', estado.token, id), 'Comentário apagado.', el).catch(function () {}); }
+        break;
+      case 'escolher-arquivo': $('#arquivos').click(); break;
+      case 'baixar': baixar(id, el); break;
+      case 'excluir-arquivo':
+        if (confirm('Excluir este arquivo?')) { gravar(api('excluirEvidencia', estado.token, id), 'Arquivo excluído.', el).catch(function () {}); }
+        break;
+      case 'ciente': gravar(api('darCiencia', estado.token, id), 'Ciente registrado.', el).catch(function () {}); break;
+      case 'novo-aviso': formAviso(null); break;
+      case 'editar-aviso': formAviso(id); break;
+      case 'encerrar-aviso':
+        if (confirm('Encerrar este aviso? Ele sai da tela de todos.')) { gravar(api('encerrarAviso', estado.token, id), 'Aviso encerrado.', el).catch(function () {}); }
+        break;
+      case 'registrar': formExecucao(id); break;
+      case 'exec-sit':
+        el.parentNode.querySelectorAll('.segmento').forEach(function (b) { b.classList.toggle('segmento--ativo', b === el); });
+        $('[name=situacao]').value = valor;
+        break;
+      case 'gerenciar': estado.gerenciar = valor; desenhar(); break;
+      case 'nova-atividade': formAtividade(null); break;
+      case 'editar-atividade': formAtividade(id); break;
+      case 'tipo':
+        el.parentNode.querySelectorAll('.opcao').forEach(function (b) { b.classList.toggle('opcao--ativa', b === el); });
+        $('[name=tipo]').value = valor;
+        mostrarCamposTipo();
+        break;
+      case 'nova-pessoa': formPessoa(null); break;
+      case 'editar-pessoa': formPessoa(id); break;
+      case 'papel':
+        el.parentNode.querySelectorAll('.segmento').forEach(function (b) { b.classList.toggle('segmento--ativo', b === el); });
+        $('[name=papel]').value = valor;
+        break;
+      case 'senha-provisoria':
+        if (confirm('Gerar uma nova senha provisória? A senha atual desta pessoa deixa de valer.')) {
+          var u = usuario(id);
+          gravar(api('gerarSenhaProvisoria', estado.token, id), '', el).then(function (s) { mostrarSenha(u.nome, s); }, function () {});
+        }
+        break;
+      case 'excluir-pessoa':
+        var alvo = usuario(id);
+        if (confirm('Excluir ' + alvo.nome + '? Ela sai das listas de responsáveis; o histórico (comentários, tarefas feitas) é mantido.')) {
+          gravar(api('excluirUsuario', estado.token, id), 'Pessoa excluída.', el).then(fecharPainel, function () {});
+        }
+        break;
+      case 'copiar-senha':
+        var s = $('#senhaGerada').textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { torrada('Senha copiada.', 'ok'); }, function () {
+          var r = document.createRange(); r.selectNodeContents($('#senhaGerada'));
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          torrada('Senha selecionada: use Copiar do seu aparelho.');
+        });
+        break;
+      case 'mes':
+        var m = estado.mes.split('-').map(Number), passo = Number(el.getAttribute('data-passo'));
+        var n = new Date(Date.UTC(m[0], m[1] - 1 + passo, 1));
+        estado.mes = n.toISOString().slice(0, 7);
+        desenhar();
+        break;
+      case 'filtro-situacao': estado.filtroSituacao = valor; desenhar(); break;
+      case 'fechar': case 'fechar-fundo': fecharPainel(); break;
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target.id === 'arquivos') { enviarArquivos(ev.target.files); ev.target.value = ''; }
+    if (ev.target.getAttribute('data-acao') === 'filtro-pessoa') { estado.filtroPessoa = ev.target.value; desenhar(); }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    estado.ultimaAcao = Date.now();
+    if (ev.key === 'Escape' && estado.painel) { fecharPainel(); }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.getAttribute('role') === 'button') { ev.preventDefault(); ev.target.click(); }
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target.id === 'novoComentario') { $('[data-acao=comentar]').click(); }
+  });
+  ['pointerdown', 'touchstart', 'scroll'].forEach(function (e) { document.addEventListener(e, function () { estado.ultimaAcao = Date.now(); }, { passive: true }); });
+
+  /* A cada 30 s: algo mudou? (outro aparelho concluiu, a chefia avisou…)
+     E 30 min sem uso encerram a sessão neste aparelho. */
+  setInterval(function () {
+    if (!estado.token || !estado.dados) { return; }
+    if (Date.now() - estado.ultimaAcao > INATIVIDADE_MIN * 60000) {
+      api('sair', estado.token).catch(function () {});
+      sairLocal('Sessão encerrada por inatividade.');
+      return;
+    }
+    if (document.visibilityState !== 'visible') { return; }
+    var digitando = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    api('versao', estado.token).then(function (v) {
+      if (v !== estado.dados.versao && !digitando) { recarregar(true); }
+    }).catch(function () {});
+  }, 30000);
+
+  /* ======================= início ======================= */
+
+  var salvo = null;
+  try { salvo = sessionStorage.getItem('aqs_token'); } catch (e) { salvo = null; }
+  if (salvo) {
+    estado.token = salvo;
+    recarregar(true).then(function () { if (!estado.dados) { telaLogin(); } });
+  } else {
+    telaLogin();
+  }
+})();
+</script>
 </body>
 </html>
